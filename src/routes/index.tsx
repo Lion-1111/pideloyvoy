@@ -721,8 +721,6 @@ function Home() {
             <div className="hidden md:flex items-center gap-8">
               {[
                 ["Menú", "#menu"],
-                ["La Experiencia", "#experiencia"],
-                ["Historia", "#historia"],
                 ["Visítanos", "#contacto"],
               ].map(([label, href]) => (
                 <a
@@ -859,8 +857,6 @@ function Home() {
         <div className="flex-1 flex flex-col justify-center px-10 gap-8">
           {[
             ["MENÚ", "#menu"],
-            ["LA EXPERIENCIA", "#experiencia"],
-            ["HISTORIA", "#historia"],
             ["VISÍTANOS", "#contacto"],
           ].map(([l, h]) => (
             <a
@@ -1171,34 +1167,6 @@ function Home() {
         </div>
       </section>
 
-      {/* Experience */}
-      <section
-        id="experiencia"
-        className="relative min-h-[70vh] flex items-center overflow-hidden"
-      >
-        <iframe
-          src="https://www.youtube.com/embed/wCiArIh1_tQ?autoplay=1&mute=1&controls=0&loop=1&playlist=wCiArIh1_tQ&showinfo=0&modestbranding=1"
-          className="absolute inset-0 w-full h-full object-cover scale-[1.35] pointer-events-none"
-          allow="autoplay; encrypted-media"
-          frameBorder="0"
-        />
-        <div className="absolute inset-0 bg-carb/60" />
-        <div className="relative max-w-7xl mx-auto px-6 lg:px-10 py-28 md:py-40 text-center w-full">
-          <span className="text-xs font-semibold tracking-[0.25em] uppercase text-terra mb-4 block reveal">
-            La Experiencia
-          </span>
-          <h2 className="reveal font-display text-5xl md:text-7xl lg:text-8xl text-manteca leading-[0.9] mb-6">
-            SABOR QUE
-            <br />
-            <span className="text-terra">SE VE</span>
-          </h2>
-          <p className="reveal reveal-delay-1 text-manteca/70 text-lg max-w-md mx-auto font-light leading-relaxed">
-            Desde el primer corte de la carne hasta el último doblez de la tortilla. Así se hace la
-            magia.
-          </p>
-        </div>
-      </section>
-
       <div className="relative bg-manteca py-28 md:py-36">
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
           <div className="grid lg:grid-cols-3 gap-10">
@@ -1318,75 +1286,6 @@ function Home() {
           ))}
         </div>
       </section>
-
-      {/* Story */}
-      <section id="historia" className="py-28 md:py-36 bg-carb relative grain-dark overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
-          <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-            <div className="reveal-left">
-              <span className="text-xs font-semibold tracking-[0.25em] uppercase text-terra mb-4 block">
-                Nuestra Historia
-              </span>
-              <h2 className="font-display text-5xl md:text-6xl text-manteca leading-[0.92] mb-8">
-                DE LA CALLE
-                <br />
-                <span className="text-terra italic font-serif text-5xl md:text-6xl">
-                  al corazón
-                </span>
-              </h2>
-              <div className="space-y-5">
-                <p className="text-manteca/60 text-base leading-relaxed font-light">
-                  Todo empezó en 1987, cuando Doña Lupe instaló su comal de tres quemadores en la
-                  esquina de Revolución y Allende. Con $200 pesos de ahorro, compró un kilo de masa
-                  y medio de carnitas.
-                </p>
-                <p className="text-manteca/60 text-base leading-relaxed font-light">
-                  No tenía toldo, no tenía sillas. Solo tortillas calientes, carne jugosa, y una
-                  salsa que hacía llorar de felicidad. La fila creció. Los vecinos trajeron a sus
-                  hijos, y los hijos trajeron a los suyos.
-                </p>
-                <p className="text-manteca/60 text-base leading-relaxed font-light">
-                  Hoy, El Sazón Callejero sigue en la misma esquina. La receta de la salsa sigue
-                  siendo secreto familiar. Y la fila... bueno, la fila sigue creciendo.
-                </p>
-              </div>
-              <div className="flex items-center gap-4 mt-10">
-                <div
-                  className="w-14 h-14 rounded-full overflow-hidden border-2"
-                  style={{ borderColor: "color-mix(in oklch, var(--terra) 30%, transparent)" }}
-                >
-                  <img
-                    src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&q=80&auto=format"
-                    alt="Doña Lupe, fundadora"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div>
-                  <p className="text-manteca font-semibold text-sm">Doña Lupe García</p>
-                  <p className="text-manteca/50 text-xs">Fundadora & Maestra del Sazón</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="reveal-right">
-              <div className="relative">
-                <div className="rounded-[2rem] overflow-hidden shadow-2xl">
-                  <img
-                    src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=85&auto=format"
-                    alt="Puesto de tacos callejero mexicano"
-                    className="w-full h-full object-cover aspect-[4/5]"
-                  />
-                </div>
-                <div className="absolute -bottom-5 -left-5 bg-terra text-manteca rounded-2xl px-6 py-4 shadow-xl">
-                  <p className="font-display text-4xl leading-none">37</p>
-                  <p className="text-xs mt-1 opacity-80">Años de historia</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
 
       {/* Contact */}
       <section
@@ -1552,8 +1451,6 @@ function Home() {
               <p className="font-display text-lg text-manteca mb-5">Nosotros</p>
               <ul className="space-y-3">
                 {[
-                  ["Nuestra Historia", "#historia"],
-                  ["La Experiencia", "#experiencia"],
                   ["Ubicación", "#contacto"],
                   ["Catering", "#"],
                   ["Franquicias", "#"],
