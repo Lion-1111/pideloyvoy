@@ -7,6 +7,7 @@ import {
   createOrder,
   subscribeToOrders,
 } from "../lib/orders-store";
+import { getAdminMenuItems, type AdminMenuItem } from "../lib/admin-store";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -547,9 +548,22 @@ function Home() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [menuItems, setMenuItems] = useState<AdminMenuItem[]>(getAdminMenuItems());
   const [selectedCategory, setSelectedCategory] = useState<string>("Todos");
   const categories = ["Todos", "Burritos", "Tortas", "Tacos"] as const;
   const scrollerRef = useRef<HTMLDivElement>(null);
+
+  // Sync menu when updated by Admin Panel
+  useEffect(() => {
+    setMenuItems(getAdminMenuItems());
+    const handleMenuUpdated = (e: Event) => {
+      const ce = e as CustomEvent<AdminMenuItem[]>;
+      if (ce.detail) setMenuItems(ce.detail);
+      else setMenuItems(getAdminMenuItems());
+    };
+    window.addEventListener("patron:menu-updated", handleMenuUpdated);
+    return () => window.removeEventListener("patron:menu-updated", handleMenuUpdated);
+  }, []);
 
   // Table token & Live order tracking state
   const [tableToken, setTableToken] = useState<string>("k3x9");
@@ -760,6 +774,16 @@ function Home() {
                 title="Abrir pantalla de cocina en pestaña nueva"
               >
                 <span>👨‍🍳</span> Cocina KDS ↗
+              </Link>
+
+              {/* Link to Admin Panel */}
+              <Link
+                to="/admin"
+                target="_blank"
+                className="hidden xl:flex px-3.5 py-1.5 rounded-full border border-amber-500/40 bg-amber-600/10 text-amber-400 hover:bg-amber-600 hover:text-white text-xs font-bold transition-all items-center gap-1.5"
+                title="Abrir panel de administración"
+              >
+                <span>👑</span> Admin ↗
               </Link>
 
               <button
@@ -1070,59 +1094,78 @@ function Home() {
 
           {/* Menu Grid (3 Columns matching screenshot) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            {filteredMenuItems.map((item) => (
-              <div
-                key={item.id}
-                className="group bg-[#160f0a] rounded-3xl overflow-hidden border border-[#271911] hover:border-orange-500/50 shadow-2xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col"
-              >
-                {/* Image Wrap */}
-                <div className="relative aspect-[16/11] w-full overflow-hidden bg-black/40">
-                  <img
-                    src={item.img}
-                    alt={item.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#160f0a] via-transparent to-black/20 pointer-events-none" />
-                  {item.badge && (
-                    <span className="absolute top-4 left-4 bg-gradient-to-r from-orange-500 to-amber-600 text-white text-[11px] font-black tracking-wider uppercase px-3.5 py-1.5 rounded-full shadow-lg">
-                      {item.badge}
-                    </span>
-                  )}
-                </div>
-
-                {/* Card Body */}
-                <div className="p-6 flex flex-col flex-1 justify-between gap-5">
-                  <div>
-                    <div className="flex items-start justify-between gap-3 mb-2.5">
-                      <h3 className="font-serif text-xl md:text-2xl font-bold text-white tracking-tight leading-tight">
-                        {item.name}
-                      </h3>
-                      <span className="text-xl font-extrabold text-orange-500 tabular-nums">
-                        ${item.price}
+            {filteredMenuItems.map((item) => {
+              const isAgotado = item.available === false;
+              return (
+                <div
+                  key={item.id}
+                  className={`group bg-[#160f0a] rounded-3xl overflow-hidden border shadow-2xl transition-all duration-300 flex flex-col ${
+                    isAgotado
+                      ? "border-red-950/40 opacity-50 grayscale-[0.4]"
+                      : "border-[#271911] hover:border-orange-500/50 hover:-translate-y-1.5"
+                  }`}
+                >
+                  {/* Image Wrap */}
+                  <div className="relative aspect-[16/11] w-full overflow-hidden bg-black/40">
+                    <img
+                      src={item.img}
+                      alt={item.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#160f0a] via-transparent to-black/20 pointer-events-none" />
+                    {item.badge && !isAgotado && (
+                      <span className="absolute top-4 left-4 bg-gradient-to-r from-orange-500 to-amber-600 text-white text-[11px] font-black tracking-wider uppercase px-3.5 py-1.5 rounded-full shadow-lg">
+                        {item.badge}
                       </span>
-                    </div>
-                    <p className="text-stone-400 text-xs md:text-sm font-light leading-relaxed">
-                      {item.desc}
-                    </p>
+                    )}
+                    {isAgotado && (
+                      <span className="absolute top-4 left-4 bg-red-600 text-white text-[11px] font-black tracking-wider uppercase px-3.5 py-1.5 rounded-full shadow-lg">
+                        Agotado por hoy
+                      </span>
+                    )}
                   </div>
 
-                  <button
-                    onClick={() =>
-                      addToCart({
-                        id: item.id,
-                        name: item.name,
-                        price: item.price,
-                        img: item.img,
-                      })
-                    }
-                    className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-700 hover:from-orange-400 hover:to-amber-500 text-white font-bold text-sm tracking-wide shadow-[0_4px_16px_rgba(234,88,12,0.35)] hover:shadow-[0_6px_24px_rgba(234,88,12,0.55)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <span>+</span> Agregar al carrito
-                  </button>
+                  {/* Card Body */}
+                  <div className="p-6 flex flex-col flex-1 justify-between gap-5">
+                    <div>
+                      <div className="flex items-start justify-between gap-3 mb-2.5">
+                        <h3 className="font-serif text-xl md:text-2xl font-bold text-white tracking-tight leading-tight">
+                          {item.name}
+                        </h3>
+                        <span className="text-xl font-extrabold text-orange-500 tabular-nums">
+                          ${item.price}
+                        </span>
+                      </div>
+                      <p className="text-stone-400 text-xs md:text-sm font-light leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+
+                    <button
+                      disabled={isAgotado}
+                      onClick={() =>
+                        !isAgotado &&
+                        addToCart({
+                          id: item.id,
+                          name: item.name,
+                          price: item.price,
+                          img: item.img,
+                        })
+                      }
+                      className={`w-full py-3.5 px-4 rounded-xl font-bold text-sm tracking-wide transition-all flex items-center justify-center gap-2 ${
+                        isAgotado
+                          ? "bg-stone-800 text-stone-500 cursor-not-allowed border border-stone-700"
+                          : "bg-gradient-to-r from-orange-500 via-orange-600 to-amber-700 hover:from-orange-400 hover:to-amber-500 text-white shadow-[0_4px_16px_rgba(234,88,12,0.35)] hover:shadow-[0_6px_24px_rgba(234,88,12,0.55)] active:scale-[0.98] cursor-pointer"
+                      }`}
+                    >
+                      <span>{isAgotado ? "⚠️" : "+"}</span>{" "}
+                      {isAgotado ? "Agotado por hoy" : "Agregar al carrito"}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
         </div>

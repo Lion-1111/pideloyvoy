@@ -1,0 +1,276 @@
+// ── Admin Store: Menú, Mesas, QR, Turnos, Staff y Configuración ──────────────
+
+export type AdminMenuItem = {
+  id: string;
+  name: string;
+  price: number;
+  category: "Burritos" | "Tortas" | "Tacos" | "Bebidas";
+  desc: string;
+  img: string;
+  available: boolean; // Switch "Disponible / Agotado hoy"
+  badge?: string;
+};
+
+export type AdminTable = {
+  id: string;
+  number: string;
+  name: string;
+  zone: string;
+  token: string;
+  active: boolean;
+};
+
+export type StaffMember = {
+  id: string;
+  name: string;
+  role: "Gerente" | "Mesero" | "Cocina";
+  active: boolean;
+  assignedZone?: string;
+};
+
+export type RestaurantConfig = {
+  name: string;
+  slug: string;
+  whatsapp: string;
+  currency: string;
+  schedule: string;
+  primaryColor: string;
+};
+
+export type Shift = {
+  id: string;
+  name: string;
+  openedAt: string;
+  closedAt?: string;
+  openedBy: string;
+  isOpen: boolean;
+};
+
+const MENU_KEY = "patron_admin_menu_v1";
+const TABLES_KEY = "patron_admin_tables_v1";
+const CONFIG_KEY = "patron_admin_config_v1";
+const STAFF_KEY = "patron_admin_staff_v1";
+const SHIFT_KEY = "patron_admin_shift_v1";
+
+const INITIAL_MENU: AdminMenuItem[] = [
+  {
+    id: "burrito-patron",
+    category: "Burritos",
+    badge: "EL MÁS PEDIDO",
+    name: "Burrito El Patrón",
+    price: 110,
+    desc: "El mejor burrito de la ciudad. Tortilla de harina recién hecha, carne asada, arroz, frijoles puercos, queso Oaxaca fundido, aguacate y pico de gallo.",
+    img: "/burrito 1.jpg",
+    available: true,
+  },
+  {
+    id: "burrito-norteno",
+    category: "Burritos",
+    name: "Burrito Norteño",
+    price: 95,
+    desc: "Carne deshebrada en salsa roja, frijoles refritos, queso fundido, aguacate y crema. Tortilla grande de harina.",
+    img: "/burrito 2.jpg",
+    available: true,
+  },
+  {
+    id: "burrito-bistec",
+    category: "Burritos",
+    name: "Burrito de Bistec",
+    price: 105,
+    desc: "Bistec a la plancha en tiras, pimientos asados, cebolla, queso fundido y salsa de la casa. Generoso y jugoso.",
+    img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&q=85&auto=format",
+    available: true,
+  },
+  {
+    id: "torta-cubana",
+    category: "Tortas",
+    badge: "LA MÁS PEDIDA",
+    name: "Torta Cubana",
+    price: 120,
+    desc: "Milanesa crujiente, pierna horneada, jamón ahumado, salchicha dorada, queso Oaxaca fundido, aguacate y frijoles en pan telera artesanal.",
+    img: "/torta 1.jpg",
+    available: true,
+  },
+  {
+    id: "torta-ahogada",
+    category: "Tortas",
+    name: "Torta Ahogada",
+    price: 95,
+    desc: "Birote salado con carnitas doradas, bañado en salsa caliente de jitomate y especias con cebolla morada desflemada.",
+    img: "/torta 2.jpg",
+    available: true,
+  },
+  {
+    id: "torta-milanesa",
+    category: "Tortas",
+    name: "Torta de Milanesa",
+    price: 90,
+    desc: "Milanesa empanizada dorada, frijoles refritos, aguacate hass, jitomate, cebolla blanca y aderezo especial de la casa.",
+    img: "https://images.unsplash.com/photo-1555243896-c709bfa0b564?w=800&q=85&auto=format",
+    available: true,
+  },
+  {
+    id: "tacos-pastor",
+    category: "Tacos",
+    badge: "EL FAVORITO",
+    name: "Tacos al Pastor",
+    price: 70,
+    desc: "Orden de 3 tacos. Carne marinada en achiote tradicional al trompo con piña asada, cebollita picada, cilantro y salsa verde.",
+    img: "/tacos 1.jpg",
+    available: true,
+  },
+  {
+    id: "tacos-asada",
+    category: "Tacos",
+    name: "Tacos de Asada",
+    price: 80,
+    desc: "Orden de 3 tacos. Carne de res asada al carbón de mezquite en tortillas recién salidas del comal con guacamole artesanal.",
+    img: "https://images.unsplash.com/photo-1613514785943-29006d4550fa?w=800&q=85&auto=format",
+    available: true,
+  },
+  {
+    id: "tacos-birria",
+    category: "Tacos",
+    badge: "CON CONSOMÉ",
+    name: "Quesabirrias",
+    price: 85,
+    desc: "3 quesadillas con carne jugosa de birria doradas al comal, cilantro, cebolla y su tazón de consomé caliente para chopear.",
+    img: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=800&q=85&auto=format",
+    available: true,
+  },
+];
+
+const INITIAL_TABLES: AdminTable[] = [
+  { id: "tbl-1", number: "1", name: "Mesa 1", zone: "Terraza", token: "m2a1", active: true },
+  { id: "tbl-5", number: "5", name: "Mesa 5", zone: "Interior", token: "k3x9", active: true },
+  { id: "tbl-8", number: "8", name: "Mesa 8", zone: "Barra", token: "b4c8", active: true },
+  { id: "tbl-12", number: "12", name: "Mesa 12", zone: "Jardín", token: "t7p2", active: true },
+  { id: "tbl-llevar", number: "0", name: "Para Llevar", zone: "Mostrador", token: "llevar", active: true },
+];
+
+const INITIAL_STAFF: StaffMember[] = [
+  { id: "stf-1", name: "Carlos Mendoza", role: "Gerente", active: true },
+  { id: "stf-2", name: "Sofía Reyes", role: "Mesero", active: true, assignedZone: "Interior" },
+  { id: "stf-3", name: "Juan Domínguez", role: "Mesero", active: true, assignedZone: "Terraza" },
+  { id: "stf-4", name: "Chef Mateo Hernández", role: "Cocina", active: true },
+];
+
+const INITIAL_CONFIG: RestaurantConfig = {
+  name: "Tacos El Patrón",
+  slug: "tacos-el-patron",
+  whatsapp: "+52 55 1234 5678",
+  currency: "MXN ($)",
+  schedule: "Lunes a Domingo · 12:00 PM — 11:00 PM",
+  primaryColor: "#ea580c",
+};
+
+const INITIAL_SHIFT: Shift = {
+  id: "shf-1",
+  name: "Turno Comida / Tarde",
+  openedAt: new Date(Date.now() - 1000 * 60 * 180).toISOString(),
+  openedBy: "Admin Principal",
+  isOpen: true,
+};
+
+// ── GETTERS & SETTERS ─────────────────────────────────────────────────────────
+
+export function getAdminMenuItems(): AdminMenuItem[] {
+  if (typeof window === "undefined") return INITIAL_MENU;
+  try {
+    const raw = localStorage.getItem(MENU_KEY);
+    if (!raw) {
+      localStorage.setItem(MENU_KEY, JSON.stringify(INITIAL_MENU));
+      return INITIAL_MENU;
+    }
+    return JSON.parse(raw);
+  } catch {
+    return INITIAL_MENU;
+  }
+}
+
+export function saveAdminMenuItems(items: AdminMenuItem[]) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(MENU_KEY, JSON.stringify(items));
+  window.dispatchEvent(new CustomEvent("patron:menu-updated", { detail: items }));
+}
+
+export function getAdminTables(): AdminTable[] {
+  if (typeof window === "undefined") return INITIAL_TABLES;
+  try {
+    const raw = localStorage.getItem(TABLES_KEY);
+    if (!raw) {
+      localStorage.setItem(TABLES_KEY, JSON.stringify(INITIAL_TABLES));
+      return INITIAL_TABLES;
+    }
+    return JSON.parse(raw);
+  } catch {
+    return INITIAL_TABLES;
+  }
+}
+
+export function saveAdminTables(tables: AdminTable[]) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(TABLES_KEY, JSON.stringify(tables));
+  window.dispatchEvent(new CustomEvent("patron:tables-updated", { detail: tables }));
+}
+
+export function getAdminStaff(): StaffMember[] {
+  if (typeof window === "undefined") return INITIAL_STAFF;
+  try {
+    const raw = localStorage.getItem(STAFF_KEY);
+    if (!raw) {
+      localStorage.setItem(STAFF_KEY, JSON.stringify(INITIAL_STAFF));
+      return INITIAL_STAFF;
+    }
+    return JSON.parse(raw);
+  } catch {
+    return INITIAL_STAFF;
+  }
+}
+
+export function saveAdminStaff(staff: StaffMember[]) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(STAFF_KEY, JSON.stringify(staff));
+}
+
+export function getAdminConfig(): RestaurantConfig {
+  if (typeof window === "undefined") return INITIAL_CONFIG;
+  try {
+    const raw = localStorage.getItem(CONFIG_KEY);
+    if (!raw) {
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(INITIAL_CONFIG));
+      return INITIAL_CONFIG;
+    }
+    return JSON.parse(raw);
+  } catch {
+    return INITIAL_CONFIG;
+  }
+}
+
+export function saveAdminConfig(cfg: RestaurantConfig) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+}
+
+export function getAdminShift(): Shift {
+  if (typeof window === "undefined") return INITIAL_SHIFT;
+  try {
+    const raw = localStorage.getItem(SHIFT_KEY);
+    if (!raw) {
+      localStorage.setItem(SHIFT_KEY, JSON.stringify(INITIAL_SHIFT));
+      return INITIAL_SHIFT;
+    }
+    return JSON.parse(raw);
+  } catch {
+    return INITIAL_SHIFT;
+  }
+}
+
+export function saveAdminShift(shift: Shift) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(SHIFT_KEY, JSON.stringify(shift));
+}
+
+export function generateRandomToken(): string {
+  return Math.random().toString(36).substring(2, 8);
+}

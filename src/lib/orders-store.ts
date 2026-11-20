@@ -224,3 +224,4 @@ export function subscribeToOrders(callback: (orders: Order[], notifyKitchen: boo
     channel?.close();
   };
 }
+
