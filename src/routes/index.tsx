@@ -1,5 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, useCallback } from "react";
+import {
+  type Order,
+  type OrderStatus,
+  TABLE_TOKENS,
+  createOrder,
+  subscribeToOrders,
+} from "../lib/orders-store";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -247,31 +254,31 @@ function CartDrawer({
   open,
   onClose,
   items,
+  tableToken,
   onAdd,
   onRemove,
   onDelete,
+  onCheckout,
 }: {
   open: boolean;
   onClose: () => void;
   items: CartItem[];
+  tableToken: string;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
   onDelete: (id: string) => void;
+  onCheckout: (notes: string) => void;
 }) {
+  const [notes, setNotes] = useState("");
   const total = items.reduce((s, i) => s + i.price * i.qty, 0);
   const count = items.reduce((s, i) => s + i.qty, 0);
-
-  const whatsappMsg = encodeURIComponent(
-    "Hola! Quiero ordenar:\n" +
-      items.map((i) => `• ${i.qty}x ${i.name} — $${i.price * i.qty}`).join("\n") +
-      `\n\nTotal: $${total}`
-  );
+  const table = TABLE_TOKENS[tableToken] || { tableName: "Mesa 5", zone: "Interior", type: "mesa" };
 
   return (
     <>
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 z-[70] bg-carb/60 backdrop-blur-sm transition-opacity duration-400 ${open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+        className={`fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm transition-opacity duration-400 ${open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
         onClick={onClose}
       />
       {/* Drawer */}
@@ -281,14 +288,14 @@ function CartDrawer({
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#2c1c13]">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-orange-600/20 text-orange-500 flex items-center justify-center font-bold">
-              🛒
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-serif text-xl font-bold text-white">Tu Pedido</span>
+              <span className="bg-orange-600/30 text-orange-400 border border-orange-500/40 text-xs font-bold px-2.5 py-0.5 rounded-full">
+                📍 {table.tableName}
+              </span>
             </div>
-            <span className="font-serif text-xl font-bold text-white">Tu Pedido</span>
-            {count > 0 && (
-              <span className="bg-orange-600 text-white text-xs font-bold rounded-full px-2 py-0.5">{count}</span>
-            )}
+            <p className="text-xs text-stone-400 mt-0.5">Zona {table.zone} · Tacos El Patrón</p>
           </div>
           <button
             onClick={onClose}
@@ -314,43 +321,59 @@ function CartDrawer({
               </div>
             </div>
           ) : (
-            items.map((item) => (
-              <div key={item.id} className="flex items-center gap-3.5 bg-[#1b120c] border border-[#2b1b12] rounded-2xl p-3">
-                <img src={item.img} alt={item.name} className="w-16 h-16 rounded-xl object-cover flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <p className="font-bold text-white text-sm leading-tight truncate">{item.name}</p>
-                  <p className="text-orange-500 font-bold text-base mt-0.5">${item.price}</p>
+            <>
+              {items.map((item) => (
+                <div key={item.id} className="flex items-center gap-3.5 bg-[#1b120c] border border-[#2b1b12] rounded-2xl p-3">
+                  <img src={item.img} alt={item.name} className="w-16 h-16 rounded-xl object-cover flex-shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-bold text-white text-sm leading-tight truncate">{item.name}</p>
+                    <p className="text-orange-500 font-bold text-base mt-0.5">${item.price}</p>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <button
+                      onClick={() => onRemove(item.id)}
+                      className="w-7 h-7 rounded-full border border-[#3b271b] bg-[#22150e] text-stone-300 hover:border-orange-500 hover:text-orange-500 flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M20 12H4" />
+                      </svg>
+                    </button>
+                    <span className="font-bold text-white text-sm w-5 text-center">{item.qty}</span>
+                    <button
+                      onClick={() => onAdd(item.id)}
+                      className="w-7 h-7 rounded-full bg-orange-600 text-white flex items-center justify-center hover:bg-orange-500 transition-colors cursor-pointer"
+                    >
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={() => onDelete(item.id)}
+                      className="w-7 h-7 rounded-full hover:bg-red-500/20 text-stone-500 hover:text-red-400 flex items-center justify-center ml-1 transition-colors cursor-pointer"
+                      aria-label="Eliminar"
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <button
-                    onClick={() => onRemove(item.id)}
-                    className="w-7 h-7 rounded-full border border-[#3b271b] bg-[#22150e] text-stone-300 hover:border-orange-500 hover:text-orange-500 flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M20 12H4" />
-                    </svg>
-                  </button>
-                  <span className="font-bold text-white text-sm w-5 text-center">{item.qty}</span>
-                  <button
-                    onClick={() => onAdd(item.id)}
-                    className="w-7 h-7 rounded-full bg-orange-600 text-white flex items-center justify-center hover:bg-orange-500 transition-colors cursor-pointer"
-                  >
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                    </svg>
-                  </button>
-                  <button
-                    onClick={() => onDelete(item.id)}
-                    className="w-7 h-7 rounded-full hover:bg-red-500/20 text-stone-500 hover:text-red-400 flex items-center justify-center ml-1 transition-colors cursor-pointer"
-                    aria-label="Eliminar"
-                  >
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                  </button>
-                </div>
+              ))}
+
+              {/* Notes for Kitchen */}
+              <div className="bg-[#1b120c] border border-[#2b1b12] rounded-2xl p-3.5 mt-2">
+                <label className="text-xs font-bold text-stone-300 block mb-1.5">
+                  📝 Nota para cocina (opcional)
+                </label>
+                <textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Ej: Sin cebolla en los tacos, salsa verde aparte..."
+                  rows={2}
+                  className="w-full bg-[#130d08] border border-[#2d1e15] rounded-xl p-2.5 text-xs text-white placeholder-stone-500 outline-none focus:border-orange-500 resize-none"
+                />
               </div>
-            ))
+            </>
           )}
         </div>
 
@@ -364,27 +387,154 @@ function CartDrawer({
                 <p className="font-serif text-3xl font-black text-orange-500">${total}</p>
               </div>
             </div>
-            <a
-              href={`https://wa.me/525512345678?text=${whatsappMsg}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white py-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all duration-300"
+
+            <button
+              onClick={() => onCheckout(notes)}
+              className="w-full bg-gradient-to-r from-orange-600 via-orange-500 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white py-4 rounded-xl font-bold text-sm flex flex-col items-center justify-center gap-0.5 shadow-xl hover:scale-[1.01] active:scale-[0.98] transition-all cursor-pointer"
             >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z" />
-              </svg>
-              Ordenar por WhatsApp
-            </a>
+              <div className="flex items-center gap-2">
+                <span>🚀</span> Enviar pedido a cocina & WhatsApp
+              </div>
+              <span className="text-[10px] opacity-80 font-normal">
+                1) Entra en KDS de cocina · 2) Abre confirmación
+              </span>
+            </button>
+
             <button
               onClick={() => {
                 items.forEach((i) => onDelete(i.id));
               }}
-              className="w-full py-2 rounded-xl text-xs text-stone-500 hover:text-orange-500 transition-colors cursor-pointer"
+              className="w-full py-1 text-xs text-stone-500 hover:text-orange-500 transition-colors cursor-pointer"
             >
               Vaciar carrito
             </button>
           </div>
         )}
+      </div>
+    </>
+  );
+}
+
+// ── Live Order Tracking Modal ─────────────────────────────────────────────────
+function OrderTrackingModal({
+  order,
+  onClose,
+}: {
+  order: Order | null;
+  onClose: () => void;
+}) {
+  if (!order) return null;
+
+  const steps = [
+    { key: "recibido", label: "Pedido recibido", desc: "Guardado en el sistema", emoji: "🟡" },
+    { key: "en_preparacion", label: "En preparación", desc: "Cocina está preparando tus platillos...", emoji: "👨‍🍳" },
+    { key: "listo", label: "Listo para servir", desc: "El mesero lleva la comanda a tu mesa", emoji: "🍽️" },
+    { key: "entregado", label: "Entregado", desc: "¡Buen provecho! Mesa atendida", emoji: "✅" },
+  ];
+
+  const currentIdx = steps.findIndex((s) => s.key === order.status);
+
+  return (
+    <>
+      <div className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md" onClick={onClose} />
+      <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[100] w-[92%] max-w-[440px] bg-[#160f0a] border border-[#2d1e15] rounded-3xl shadow-2xl p-6 text-white max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between pb-4 border-b border-[#2d1e15]">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-serif text-2xl font-bold text-white">Estado de tu orden</span>
+              <span className="bg-orange-600/30 text-orange-400 border border-orange-500/40 text-xs px-2.5 py-0.5 rounded-full font-bold">
+                #{order.orderNumber}
+              </span>
+            </div>
+            <p className="text-xs text-stone-400 mt-0.5">
+              📍 {order.tableName} · Zona {order.zone}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-[#22160e] text-stone-400 hover:text-white flex items-center justify-center cursor-pointer text-sm"
+          >
+            &times;
+          </button>
+        </div>
+
+        {/* Real-time Stepper */}
+        <div className="py-6 space-y-4">
+          {steps.map((st, i) => {
+            const isDone = i <= currentIdx;
+            const isCurrent = i === currentIdx;
+
+            return (
+              <div key={st.key} className="flex items-start gap-3.5">
+                <div className="flex flex-col items-center">
+                  <div
+                    className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm transition-all ${
+                      isDone
+                        ? isCurrent
+                          ? "bg-orange-500 text-white shadow-[0_0_16px_rgba(234,88,12,0.8)] scale-110"
+                          : "bg-emerald-600 text-white"
+                        : "bg-[#251810] text-stone-600 border border-[#352216]"
+                    }`}
+                  >
+                    {isDone && !isCurrent ? "✓" : st.emoji}
+                  </div>
+                  {i < steps.length - 1 && (
+                    <div
+                      className={`w-0.5 h-8 my-1 transition-all ${
+                        i < currentIdx ? "bg-emerald-600" : "bg-[#281b12]"
+                      }`}
+                    />
+                  )}
+                </div>
+
+                <div className="pt-1">
+                  <h4
+                    className={`font-bold text-sm leading-none ${
+                      isCurrent
+                        ? "text-orange-400 font-extrabold"
+                        : isDone
+                        ? "text-white"
+                        : "text-stone-500"
+                    }`}
+                  >
+                    {st.label}
+                  </h4>
+                  <p className="text-xs text-stone-400 mt-1 leading-snug">
+                    {st.desc}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Order Items summary */}
+        <div className="bg-[#1c120b] border border-[#2d1e15] rounded-2xl p-4 mt-2">
+          <div className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-2.5">
+            Platillos ordenados:
+          </div>
+          <div className="space-y-1.5 text-xs text-stone-300">
+            {order.items.map((it, idx) => (
+              <div key={idx} className="flex justify-between">
+                <span>{it.qty}× {it.name}</span>
+                <span className="font-bold text-stone-400">${it.price * it.qty}</span>
+              </div>
+            ))}
+          </div>
+          <div className="border-t border-[#2e1d13] mt-3 pt-2.5 flex justify-between font-bold text-sm">
+            <span>Total comanda:</span>
+            <span className="text-orange-500 font-black">${order.total}</span>
+          </div>
+        </div>
+
+        {/* Action */}
+        <button
+          onClick={onClose}
+          className="w-full mt-5 py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-sm tracking-wide transition-all cursor-pointer shadow-md"
+        >
+          + Agregar más platillos a mi mesa
+        </button>
       </div>
     </>
   );
@@ -400,6 +550,34 @@ function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string>("Todos");
   const categories = ["Todos", "Burritos", "Tortas", "Tacos"] as const;
   const scrollerRef = useRef<HTMLDivElement>(null);
+
+  // Table token & Live order tracking state
+  const [tableToken, setTableToken] = useState<string>("k3x9");
+  const [activeOrder, setActiveOrder] = useState<Order | null>(null);
+  const [trackingOpen, setTrackingOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const t = params.get("t");
+      if (t && TABLE_TOKENS[t]) {
+        setTableToken(t);
+      }
+    }
+  }, []);
+
+  // Listen to live status updates from Kitchen KDS
+  useEffect(() => {
+    const unsubscribe = subscribeToOrders((allOrders) => {
+      if (activeOrder) {
+        const current = allOrders.find((o) => o.id === activeOrder.id);
+        if (current) {
+          setActiveOrder(current);
+        }
+      }
+    });
+    return unsubscribe;
+  }, [activeOrder]);
 
   const filteredMenuItems = selectedCategory === "Todos" 
     ? menuList 
@@ -433,6 +611,29 @@ function Home() {
 
   const cartCount = cartItems.reduce((s, i) => s + i.qty, 0);
 
+  // Send Order Flow: 1) Save to KDS Store -> 2) Open WhatsApp -> 3) Open Tracking Stepper
+  const handleCheckout = (notes: string) => {
+    if (cartItems.length === 0) return;
+    const currentTable = TABLE_TOKENS[tableToken] || { tableName: "Mesa 5", zone: "Interior", type: "mesa" };
+    const order = createOrder(tableToken, cartItems, notes);
+
+    setActiveOrder(order);
+    setCartItems([]);
+    setCartOpen(false);
+    setTrackingOpen(true);
+
+    const total = cartItems.reduce((s, i) => s + i.price * i.qty, 0);
+    const whatsappMsg = encodeURIComponent(
+      `🌮 *NUEVO PEDIDO #${order.orderNumber}*\n` +
+      `📍 *${currentTable.tableName}* (Zona ${currentTable.zone})\n\n` +
+      cartItems.map((i) => `• ${i.qty}× ${i.name} — $${i.price * i.qty}`).join("\n") +
+      (notes ? `\n\n📝 *Nota:* ${notes}` : "") +
+      `\n\n*Total:* $${total}`
+    );
+    window.open(`https://wa.me/525512345678?text=${whatsappMsg}`, "_blank");
+  };
+
+  const currentTableInfo = TABLE_TOKENS[tableToken] || { tableName: "Mesa 5", zone: "Interior", type: "mesa" };
 
   useEffect(() => {
     const onScroll = () => {
@@ -457,10 +658,20 @@ function Home() {
         open={cartOpen}
         onClose={() => setCartOpen(false)}
         items={cartItems}
+        tableToken={tableToken}
         onAdd={incrementQty}
         onRemove={decrementQty}
         onDelete={deleteItem}
+        onCheckout={handleCheckout}
       />
+
+      {/* Live Order Tracking Modal */}
+      {trackingOpen && activeOrder && (
+        <OrderTrackingModal
+          order={activeOrder}
+          onClose={() => setTrackingOpen(false)}
+        />
+      )}
 
       {/* Scroll progress */}
       <div className="fixed top-0 left-0 right-0 h-[2px] z-[100] bg-transparent">
@@ -493,7 +704,7 @@ function Home() {
               </span>
             </a>
 
-            <div className="hidden md:flex items-center gap-10">
+            <div className="hidden md:flex items-center gap-8">
               {[
                 ["Menú", "#menu"],
                 ["La Experiencia", "#experiencia"],
@@ -511,13 +722,46 @@ function Home() {
               ))}
             </div>
 
-            <div className="hidden md:flex items-center gap-4">
-              <a
-                href="#menu"
-                className="btn-primary bg-terra text-manteca px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-salsa transition-colors duration-300"
+            <div className="flex items-center gap-3">
+              {/* Table QR Token Selector */}
+              <div className="hidden sm:flex items-center gap-1.5 bg-[#1a120c] border border-[#2d1e15] rounded-full px-3 py-1.5 text-xs text-white">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="font-bold">📍 {currentTableInfo.tableName}</span>
+                <span className="text-[11px] text-stone-400">({currentTableInfo.zone})</span>
+                <select
+                  value={tableToken}
+                  onChange={(e) => setTableToken(e.target.value)}
+                  className="bg-transparent text-stone-400 hover:text-white text-xs ml-1 outline-none cursor-pointer"
+                  title="Cambiar QR de mesa para probar"
+                >
+                  <option value="k3x9" className="bg-stone-900 text-white">Mesa 5 (Interior)</option>
+                  <option value="m2a1" className="bg-stone-900 text-white">Mesa 1 (Terraza)</option>
+                  <option value="b4c8" className="bg-stone-900 text-white">Mesa 8 (Barra)</option>
+                  <option value="t7p2" className="bg-stone-900 text-white">Mesa 12 (Jardín)</option>
+                  <option value="llevar" className="bg-stone-900 text-white">Para Llevar</option>
+                </select>
+              </div>
+
+              {/* Active Order Tracker Button */}
+              {activeOrder && (
+                <button
+                  onClick={() => setTrackingOpen(true)}
+                  className="px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-xs font-bold hover:bg-emerald-500 hover:text-black transition-all cursor-pointer flex items-center gap-1.5 animate-pulse"
+                >
+                  <span>🍽️</span> Orden #{activeOrder.orderNumber}
+                </button>
+              )}
+
+              {/* Link to Kitchen Display */}
+              <Link
+                to="/cocina"
+                target="_blank"
+                className="hidden lg:flex px-3.5 py-1.5 rounded-full border border-orange-500/40 bg-orange-600/10 text-orange-400 hover:bg-orange-600 hover:text-white text-xs font-bold transition-all items-center gap-1.5"
+                title="Abrir pantalla de cocina en pestaña nueva"
               >
-                Ver Menú
-              </a>
+                <span>👨‍🍳</span> Cocina KDS ↗
+              </Link>
+
               <button
                 onClick={() => setCartOpen(true)}
                 className="relative w-10 h-10 flex items-center justify-center rounded-full hover:bg-secondary transition-colors"
