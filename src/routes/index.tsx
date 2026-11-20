@@ -1,0 +1,1241 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState, useCallback } from "react";
+
+export const Route = createFileRoute("/")({
+  component: Home,
+});
+
+// ── Cart types ────────────────────────────────────────────────────────────────
+type CartItem = {
+  id: string;
+  name: string;
+  price: number;
+  img: string;
+  qty: number;
+};
+
+function parsePrice(str: string): number {
+  const m = str.match(/(\d+)/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+const menuTiles = [
+  {
+    span: "lg:col-span-7 lg:row-span-2",
+    minH: "min-h-[400px] lg:min-h-[560px]",
+    title: "BURRITOS",
+    titleSize: "text-4xl lg:text-5xl",
+    desc: "Tortilla de harina rellena de carne asada, frijoles refritos, arroz, queso fundido, guacamole y salsa roja. Un clásico bien hecho.",
+    tag: "Favorito",
+    tagBg: "bg-terra",
+    price: "Desde $89",
+    img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=900&q=85&auto=format",
+    alt: "Burrito grande de carne asada con guacamole",
+    cta: true,
+  },
+  {
+    span: "lg:col-span-5",
+    minH: "min-h-[280px]",
+    title: "TACOS",
+    titleSize: "text-3xl",
+    desc: "Asada, pastor, lengua, tripa. Con cebolla, cilantro y limón.",
+    tag: "Clásico",
+    tagBg: "bg-verde",
+    price: "Desde $15 c/u",
+    img: "https://images.unsplash.com/photo-1613514785943-29006d4550fa?w=700&q=85&auto=format",
+    alt: "Tacos de carne asada",
+  },
+  {
+    span: "lg:col-span-5",
+    minH: "min-h-[280px]",
+    title: "TORTAS",
+    titleSize: "text-3xl",
+    desc: "Pan telera crujiente con milanesa, pierna, jamón y aguacate.",
+    tag: "Especialidad",
+    tagBg: "bg-oro",
+    price: "Desde $75",
+    img: "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?w=700&q=85&auto=format",
+    alt: "Torta cubana",
+  },
+
+  {
+    span: "lg:col-span-12",
+    minH: "min-h-[280px]",
+    title: "GORDITAS",
+    titleSize: "text-3xl",
+    desc: "De nata doradas, rellenas de queso, chicharrón o frijol.",
+    price: "Desde $30",
+    img: "https://images.unsplash.com/photo-1504544750208-dc0358e63f7f?w=700&q=85&auto=format",
+    alt: "Gorditas doradas",
+  },
+];
+
+const specialties = [
+  {
+    name: "Burrito Supreme",
+    price: "$119",
+    desc: "Carnitas, arroz, frijoles, queso, guacamole, crema y salsa roja. El rey de los burritos.",
+    img: "https://images.unsplash.com/photo-1553313371-13d755535a7d?w=500&q=85&auto=format",
+  },
+  {
+    name: "Tacos al Pastor",
+    price: "$65",
+    desc: "Orden de 3. Carne de cerdo marinada con achiote, piña asada, cebolla y cilantro.",
+    img: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=500&q=85&auto=format",
+  },
+  {
+    name: "Torta Cubana",
+    price: "$95",
+    desc: "Milanesa, pierna, jamón, salchicha, queso, aguacate, frijoles y chipotle.",
+    img: "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?w=500&q=85&auto=format",
+  },
+
+  {
+    name: "Burrito de Desayuno",
+    price: "$89",
+    desc: "Huevo revuelto, chorizo, frijoles, queso y salsa verde.",
+    img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=500&q=85&auto=format",
+  },
+];
+
+
+const marqueeItems = [
+  "BURRITOS BIEN RICOS",
+  "TACOS DE ASADA",
+  "TORTAS CUBANAS",
+  "SALSAS CASERAS",
+];
+
+function Star({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor">
+      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+    </svg>
+  );
+}
+
+function useReveal() {
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("visible");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -60px 0px" }
+    );
+    document
+      .querySelectorAll(".reveal, .reveal-left, .reveal-right, .reveal-scale")
+      .forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
+
+function useCounter(target: number, active: boolean, duration = 1600) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - start) / duration);
+      setN(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, active, duration]);
+  return n;
+}
+
+function Counter({ target, label }: { target: number; label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    if (!ref.current) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setActive(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.5 }
+    );
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  const n = useCounter(target, active);
+  return (
+    <div ref={ref}>
+      <p className="font-display text-3xl text-carb tabular-nums">{n}</p>
+      <p className="text-xs text-muted-foreground mt-0.5 uppercase tracking-wider">{label}</p>
+    </div>
+  );
+}
+
+function HeroCarousel() {
+  const images = [
+    "/burrito 1.jpg",
+    "/burrito 2.jpg",
+    "/torta 1.jpg",
+    "/torta 2.jpg",
+    "/tacos 1.jpg"
+  ];
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrent((c) => (c + 1) % images.length);
+    }, 2500);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="absolute inset-0 bg-carb z-0">
+      {images.map((src, i) => (
+        <img
+          key={src}
+          src={src}
+          alt={`Galería ${i + 1}`}
+          style={{ transition: 'opacity 0.8s ease-in-out, transform 10s ease-out' }}
+          className={`absolute inset-0 w-full h-full object-cover origin-center ${i === current ? "opacity-100 scale-110" : "opacity-0 scale-100"}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ── Cart Drawer ───────────────────────────────────────────────────────────────
+function CartDrawer({
+  open,
+  onClose,
+  items,
+  onAdd,
+  onRemove,
+  onDelete,
+}: {
+  open: boolean;
+  onClose: () => void;
+  items: CartItem[];
+  onAdd: (id: string) => void;
+  onRemove: (id: string) => void;
+  onDelete: (id: string) => void;
+}) {
+  const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const count = items.reduce((s, i) => s + i.qty, 0);
+
+  const whatsappMsg = encodeURIComponent(
+    "Hola! Quiero ordenar:\n" +
+      items.map((i) => `• ${i.qty}x ${i.name} — $${i.price * i.qty}`).join("\n") +
+      `\n\nTotal: $${total}`
+  );
+
+  return (
+    <>
+      {/* Backdrop */}
+      <div
+        className={`fixed inset-0 z-[70] bg-carb/60 backdrop-blur-sm transition-opacity duration-400 ${open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+        onClick={onClose}
+      />
+      {/* Drawer */}
+      <div
+        className={`fixed top-0 right-0 bottom-0 z-[80] w-full max-w-[400px] bg-manteca flex flex-col shadow-2xl transition-transform duration-500 ${open ? "translate-x-0" : "translate-x-full"}`}
+        style={{ transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)" }}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-5 border-b border-border">
+          <div className="flex items-center gap-3">
+            <svg className="w-5 h-5 text-terra" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <span className="font-display text-xl text-carb">Tu Orden</span>
+            {count > 0 && (
+              <span className="bg-terra text-manteca text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">{count}</span>
+            )}
+          </div>
+          <button
+            onClick={onClose}
+            className="w-9 h-9 rounded-full hover:bg-secondary flex items-center justify-center transition-colors"
+            aria-label="Cerrar carrito"
+          >
+            <svg className="w-5 h-5 text-carb" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Items */}
+        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+          {items.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full gap-4 text-center py-16">
+              <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center">
+                <svg className="w-9 h-9 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+              </div>
+              <div>
+                <p className="font-display text-xl text-carb">Tu orden está vacía</p>
+                <p className="text-muted-foreground text-sm mt-1">Agrega algo del menú para comenzar</p>
+              </div>
+            </div>
+          ) : (
+            items.map((item) => (
+              <div key={item.id} className="flex items-center gap-4 bg-card rounded-2xl p-3">
+                <img src={item.img} alt={item.name} className="w-16 h-16 rounded-xl object-cover flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-carb text-sm leading-tight truncate">{item.name}</p>
+                  <p className="text-terra font-display text-base mt-0.5">${item.price}</p>
+                </div>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <button
+                    onClick={() => onRemove(item.id)}
+                    className="w-7 h-7 rounded-full border border-border flex items-center justify-center hover:border-terra hover:text-terra transition-colors text-carb"
+                  >
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M20 12H4" />
+                    </svg>
+                  </button>
+                  <span className="font-semibold text-carb text-sm w-5 text-center">{item.qty}</span>
+                  <button
+                    onClick={() => onAdd(item.id)}
+                    className="w-7 h-7 rounded-full bg-terra text-manteca flex items-center justify-center hover:bg-salsa transition-colors"
+                  >
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                  </button>
+                  <button
+                    onClick={() => onDelete(item.id)}
+                    className="w-7 h-7 rounded-full hover:bg-red-50 flex items-center justify-center ml-1 transition-colors"
+                    aria-label="Eliminar"
+                  >
+                    <svg className="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Footer */}
+        {items.length > 0 && (
+          <div className="px-6 py-5 border-t border-border space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground text-sm">{count} {count === 1 ? "artículo" : "artículos"}</span>
+              <div className="text-right">
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">Total</p>
+                <p className="font-display text-2xl text-carb">${total}</p>
+              </div>
+            </div>
+            <a
+              href={`https://wa.me/525512345678?text=${whatsappMsg}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full bg-[#25D366] text-white py-4 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#1ebe5d] transition-colors duration-300"
+            >
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z" />
+              </svg>
+              Ordenar por WhatsApp
+            </a>
+            <button
+              onClick={() => {
+                items.forEach((i) => onDelete(i.id));
+              }}
+              className="w-full py-2.5 rounded-2xl text-sm text-muted-foreground hover:text-terra transition-colors"
+            >
+              Vaciar orden
+            </button>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Home() {
+  useReveal();
+  const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  const addToCart = useCallback((item: Omit<CartItem, "qty">) => {
+    setCartItems((prev) => {
+      const exists = prev.find((i) => i.id === item.id);
+      if (exists) return prev.map((i) => i.id === item.id ? { ...i, qty: i.qty + 1 } : i);
+      return [...prev, { ...item, qty: 1 }];
+    });
+    setCartOpen(true);
+  }, []);
+
+  const incrementQty = useCallback((id: string) => {
+    setCartItems((prev) => prev.map((i) => i.id === id ? { ...i, qty: i.qty + 1 } : i));
+  }, []);
+
+  const decrementQty = useCallback((id: string) => {
+    setCartItems((prev) => {
+      const item = prev.find((i) => i.id === id);
+      if (!item) return prev;
+      if (item.qty <= 1) return prev.filter((i) => i.id !== id);
+      return prev.map((i) => i.id === id ? { ...i, qty: i.qty - 1 } : i);
+    });
+  }, []);
+
+  const deleteItem = useCallback((id: string) => {
+    setCartItems((prev) => prev.filter((i) => i.id !== id));
+  }, []);
+
+  const cartCount = cartItems.reduce((s, i) => s + i.qty, 0);
+
+
+  useEffect(() => {
+    const onScroll = () => {
+      const s = window.scrollY;
+      setScrolled(s > 40);
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(h > 0 ? s / h : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const scrollBy = (dx: number) => scrollerRef.current?.scrollBy({ left: dx, behavior: "smooth" });
+
+  return (
+    <div className="bg-manteca text-carb overflow-x-hidden">
+      <div className="noise-overlay" aria-hidden />
+
+      {/* Cart Drawer */}
+      <CartDrawer
+        open={cartOpen}
+        onClose={() => setCartOpen(false)}
+        items={cartItems}
+        onAdd={incrementQty}
+        onRemove={decrementQty}
+        onDelete={deleteItem}
+      />
+
+      {/* Scroll progress */}
+      <div className="fixed top-0 left-0 right-0 h-[2px] z-[100] bg-transparent">
+        <div
+          className="h-full bg-terra origin-left"
+          style={{ transform: `scaleX(${progress})` }}
+        />
+      </div>
+
+      {/* Navigation */}
+      <nav
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "nav-scrolled" : ""}`}
+      >
+        <div className="max-w-7xl mx-auto px-6 lg:px-10">
+          <div className="flex items-center justify-between h-[72px]">
+            <a href="#" className="flex items-center gap-3 group">
+              <div className="w-9 h-9 bg-terra rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                <svg
+                  className="w-4 h-4 text-manteca"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <path d="M4 12h16M4 12l4-4m-4 4l4 4" />
+                </svg>
+              </div>
+              <span className="font-display text-2xl tracking-wide text-carb leading-none">
+                EL SAZÓN
+              </span>
+            </a>
+
+            <div className="hidden md:flex items-center gap-10">
+              {[
+                ["Menú", "#menu"],
+                ["La Experiencia", "#experiencia"],
+                ["Historia", "#historia"],
+                ["Visítanos", "#contacto"],
+              ].map(([label, href]) => (
+                <a
+                  key={href}
+                  href={href}
+                  className="text-sm font-medium text-muted-foreground hover:text-terra transition-colors duration-200 relative group"
+                >
+                  {label}
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1.5px] bg-terra transition-all duration-300 group-hover:w-full" />
+                </a>
+              ))}
+            </div>
+
+            <div className="hidden md:flex items-center gap-4">
+              <a
+                href="#menu"
+                className="btn-primary bg-terra text-manteca px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-salsa transition-colors duration-300"
+              >
+                Ver Menú
+              </a>
+              <button
+                onClick={() => setCartOpen(true)}
+                className="relative w-10 h-10 flex items-center justify-center rounded-full hover:bg-secondary transition-colors"
+                aria-label="Abrir carrito"
+              >
+                <svg className="w-5 h-5 text-carb" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-terra text-manteca text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">{cartCount}</span>
+                )}
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 md:hidden">
+              <button
+                onClick={() => setCartOpen(true)}
+                className="relative w-10 h-10 flex items-center justify-center rounded-full hover:bg-secondary transition-colors"
+                aria-label="Abrir carrito"
+              >
+                <svg className="w-5 h-5 text-carb" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-terra text-manteca text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">{cartCount}</span>
+                )}
+              </button>
+              <button
+                onClick={() => setMobileOpen(true)}
+                className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-secondary transition-colors"
+                aria-label="Abrir menú"
+              >
+                <svg
+                  className="w-6 h-6 text-carb"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile menu */}
+      <div
+        className={`fixed inset-0 z-[60] bg-manteca flex flex-col transition-transform duration-400 ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}
+        style={{ transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)" }}
+      >
+        <div className="flex items-center justify-between px-6 h-[72px]">
+          <span className="font-display text-2xl tracking-wide text-carb">EL SAZÓN</span>
+          <button
+            onClick={() => setMobileOpen(false)}
+            className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-secondary transition-colors"
+            aria-label="Cerrar menú"
+          >
+            <svg
+              className="w-6 h-6 text-carb"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div className="flex-1 flex flex-col justify-center px-10 gap-8">
+          {[
+            ["MENÚ", "#menu"],
+            ["LA EXPERIENCIA", "#experiencia"],
+            ["HISTORIA", "#historia"],
+            ["VISÍTANOS", "#contacto"],
+          ].map(([l, h]) => (
+            <a
+              key={h}
+              href={h}
+              onClick={() => setMobileOpen(false)}
+              className="font-display text-5xl text-carb hover:text-terra transition-colors"
+            >
+              {l}
+            </a>
+          ))}
+        </div>
+        <div className="px-10 pb-12">
+          <p className="text-sm text-muted-foreground">Av. Revolución 847, CDMX</p>
+          <p className="text-sm text-muted-foreground mt-1">Lun — Dom · 9am a 11pm</p>
+        </div>
+      </div>
+
+      {/* Hero */}
+      {/* Fullscreen Premium Hero */}
+      <section className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-carb">
+        <HeroCarousel />
+        <div className="absolute inset-0 bg-carb/60 z-10" />
+        
+        <div className="relative z-20 w-full max-w-7xl mx-auto px-6 lg:px-10 flex flex-col items-center text-center">
+          <div className="hero-entrance flex items-center gap-4 mb-6">
+             <span className="w-12 h-[1px] bg-terra" />
+             <span className="text-sm font-semibold tracking-[0.3em] uppercase text-terra">
+               La Nueva Tradición
+             </span>
+             <span className="w-12 h-[1px] bg-terra" />
+          </div>
+
+          <h1 className="hero-entrance hero-entrance-delay-1 font-display text-[clamp(4rem,12vw,9rem)] leading-[0.85] text-manteca mb-8">
+            EL SAZÓN
+            <br />
+            <span className="text-terra italic">DEL PATRÓN</span>
+          </h1>
+
+          <p className="hero-entrance hero-entrance-delay-2 text-manteca/80 text-lg md:text-2xl leading-relaxed max-w-3xl mb-12 font-light">
+            Tortas y burritos de alta gama. Paco Ramos redefine el sabor de la calle con técnica impecable, fuego y pasión inquebrantable.
+          </p>
+
+          <div className="hero-entrance hero-entrance-delay-3 flex flex-wrap justify-center items-center gap-6">
+            <a
+              href="#menu"
+              className="btn-primary bg-terra text-manteca px-10 py-4 rounded-full text-sm font-semibold hover:bg-salsa transition-all duration-300 inline-flex items-center gap-3 group"
+            >
+              Descubrir Menú
+              <svg className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+            <a
+              href="#experiencia"
+              className="px-10 py-4 rounded-full text-sm font-semibold text-manteca border border-manteca/30 hover:border-terra hover:text-terra transition-all duration-300"
+            >
+              La Experiencia
+            </a>
+          </div>
+        </div>
+
+        {/* Scroll Indicator */}
+        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-3 scroll-indicator">
+          <span className="text-[10px] uppercase tracking-[0.2em] text-manteca/60 font-medium">
+            Descubrir
+          </span>
+          <div className="w-[1px] h-12 bg-gradient-to-b from-terra to-transparent" />
+        </div>
+      </section>
+
+      {/* Marquee */}
+      <section className="bg-carb py-5 overflow-hidden">
+        <div className="flex whitespace-nowrap">
+          <div className="marquee-track flex items-center gap-8 pr-8">
+            {Array.from({ length: 2 }).flatMap((_, i) =>
+              marqueeItems.map((item, j) => (
+                <span key={`${i}-${j}`} className="flex items-center gap-8">
+                  <span className="font-display text-2xl md:text-3xl text-manteca/90 tracking-wide">
+                    {item}
+                  </span>
+                  <span className="text-terra text-xl">◆</span>
+                </span>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Philosophy */}
+      <section className="py-28 md:py-36 bg-manteca relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            <div className="lg:col-span-5 reveal-left">
+              <div className="relative">
+                <div className="img-zoom-container rounded-[2rem] overflow-hidden shadow-2xl aspect-[3/4]">
+                  <img
+                    src="https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=800&q=85&auto=format"
+                    alt="Preparación de tacos al pastor con piña y cilantro fresco"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="absolute -bottom-6 -right-6 lg:-right-10 bg-carb text-manteca rounded-2xl px-6 py-5 shadow-xl">
+                  <p className="font-display text-4xl leading-none">100%</p>
+                  <p className="text-xs text-manteca/60 mt-1 uppercase tracking-wider">
+                    Hecho a mano
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 lg:col-start-7">
+              <div className="reveal">
+                <span className="text-xs font-semibold tracking-[0.25em] uppercase text-terra mb-4 block">
+                  Nuestra Filosofía
+                </span>
+                <h2 className="font-display text-5xl md:text-6xl text-carb leading-[0.92] mb-8">
+                  Sabor que
+                  <br />
+                  <span className="text-terra italic font-serif text-5xl md:text-6xl">
+                    se siente
+                  </span>
+                </h2>
+              </div>
+              <p className="reveal reveal-delay-1 text-muted-foreground text-lg leading-relaxed mb-6 font-light">
+                Cada tortilla se presiona a mano en el momento. La carne de res para los taquitos
+                se marina con chile guajillo, ajo y cítricos durante 24 horas antes de tocar el
+                comal. No hay atajos, no hay congeladores.
+              </p>
+              <p className="reveal reveal-delay-2 text-muted-foreground text-lg leading-relaxed mb-10 font-light">
+                Las salsas se muelen diariamente en molcajete de piedra volcánica — tomatillo con
+                habanero, chile de árbol tostado, y la clásica verde de aguacate con cilantro del
+                mercado.
+              </p>
+              <div className="reveal reveal-delay-3 grid grid-cols-2 gap-6">
+                <div className="flex items-start gap-4">
+                  <div
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0"
+                    style={{ background: "color-mix(in oklch, var(--terra) 10%, transparent)" }}
+                  >
+                    <svg
+                      className="w-5 h-5 text-terra"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                      />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="font-semibold text-carb text-sm mb-1">Masa Nixtamalizada</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Maíz azul cocido en cal para sabor auténtico
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-4">
+                  <div
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0"
+                    style={{ background: "color-mix(in oklch, var(--verde) 10%, transparent)" }}
+                  >
+                    <svg
+                      className="w-5 h-5 text-verde"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="font-semibold text-carb text-sm mb-1">Marinado Lento</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      24 horas de reposo para jugosidad perfecta
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Menu bento */}
+      <section id="menu" className="py-28 md:py-36 bg-manteca">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10">
+          <div className="text-center mb-20 reveal">
+            <span className="text-xs font-semibold tracking-[0.25em] uppercase text-terra mb-4 block">
+              El Menú
+            </span>
+            <h2 className="font-display text-5xl md:text-7xl text-carb leading-[0.9] mb-5">
+              LO QUE HACEMOS
+              <br />
+              <span className="text-terra">MEJOR</span>
+            </h2>
+            <p className="text-muted-foreground max-w-lg mx-auto text-base font-light">
+              Cada platillo es una historia. Cada mordida, un viaje a las calles de México.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-6 auto-rows-[minmax(280px,auto)]">
+            {menuTiles.map((t, i) => (
+              <div key={t.title} className={`${t.span} reveal-scale`} style={{ transitionDelay: `${i * 0.06}s` }}>
+                <div
+                  className={`menu-card group relative h-full ${t.minH} rounded-[2rem] overflow-hidden cursor-pointer`}
+                >
+                  <div className="img-zoom-container absolute inset-0">
+                    <img src={t.img} alt={t.alt} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-carb/80 via-carb/20 to-transparent" />
+                  <div className="absolute inset-0 p-8 lg:p-10 flex flex-col justify-end">
+                    <div className="flex items-center gap-3 mb-3 flex-wrap">
+                      {t.tag && (
+                        <span
+                          className={`${t.tagBg} text-manteca text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full`}
+                        >
+                          {t.tag}
+                        </span>
+                      )}
+                      <span className="bg-manteca/20 backdrop-blur-sm text-manteca text-[10px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full">
+                        {t.price}
+                      </span>
+                    </div>
+                    <h3
+                      className={`font-display ${t.titleSize} text-manteca mb-2 leading-[0.95]`}
+                    >
+                      {t.title}
+                    </h3>
+                    <p className="text-manteca/70 text-sm leading-relaxed max-w-sm mb-5 font-light">
+                      {t.desc}
+                    </p>
+                    <button
+                      onClick={() => addToCart({ id: t.title, name: t.title.charAt(0) + t.title.slice(1).toLowerCase(), price: parsePrice(t.price), img: t.img })}
+                      className="self-start flex items-center gap-2 bg-manteca/20 backdrop-blur-sm text-manteca text-xs font-semibold uppercase tracking-wider px-4 py-2.5 rounded-full hover:bg-terra hover:text-manteca transition-all duration-300 border border-manteca/30"
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                      </svg>
+                      Agregar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Experience */}
+      <section
+        id="experiencia"
+        className="relative min-h-[70vh] flex items-center overflow-hidden"
+      >
+        <iframe
+          src="https://www.youtube.com/embed/wCiArIh1_tQ?autoplay=1&mute=1&controls=0&loop=1&playlist=wCiArIh1_tQ&showinfo=0&modestbranding=1"
+          className="absolute inset-0 w-full h-full object-cover scale-[1.35] pointer-events-none"
+          allow="autoplay; encrypted-media"
+          frameBorder="0"
+        />
+        <div className="absolute inset-0 bg-carb/60" />
+        <div className="relative max-w-7xl mx-auto px-6 lg:px-10 py-28 md:py-40 text-center w-full">
+          <span className="text-xs font-semibold tracking-[0.25em] uppercase text-terra mb-4 block reveal">
+            La Experiencia
+          </span>
+          <h2 className="reveal font-display text-5xl md:text-7xl lg:text-8xl text-manteca leading-[0.9] mb-6">
+            SABOR QUE
+            <br />
+            <span className="text-terra">SE VE</span>
+          </h2>
+          <p className="reveal reveal-delay-1 text-manteca/70 text-lg max-w-md mx-auto font-light leading-relaxed">
+            Desde el primer corte de la carne hasta el último doblez de la tortilla. Así se hace la
+            magia.
+          </p>
+        </div>
+      </section>
+
+      <div className="relative bg-manteca py-28 md:py-36">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10">
+          <div className="grid lg:grid-cols-3 gap-10">
+            {[
+              {
+                color: "terra",
+                title: "Carne al Carbón",
+                desc: "La parrilla de carbón de mesquite le da ese sabor ahumado que no se consigue con gas. Cada corte se hace al momento.",
+                path: "M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z",
+              },
+              {
+                color: "verde",
+                title: "Ingredientes Locales",
+                desc: "El cilantro viene del mercado de Jamaica. El queso, de los productores de Aculco. La crema, de Toluca.",
+                path: "M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064",
+              },
+              {
+                color: "oro",
+                title: "Sin Esperar",
+                desc: "Tu orden lista en menos de 8 minutos. Rápido, pero sin apresurar el sabor. La calle sabe esperar lo bueno.",
+                path: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
+              },
+            ].map((c, i) => (
+              <div key={c.title} className={`reveal reveal-delay-${i + 1}`}>
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6"
+                  style={{ background: `color-mix(in oklch, var(--${c.color}) 10%, transparent)` }}
+                >
+                  <svg
+                    className={`w-6 h-6 text-${c.color}`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d={c.path} />
+                  </svg>
+                </div>
+                <h3 className="font-display text-2xl text-carb mb-3">{c.title}</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed font-light">{c.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Specialties horizontal scroll */}
+      <section className="py-28 md:py-36 bg-manteca overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 mb-14">
+          <div className="flex items-end justify-between reveal">
+            <div>
+              <span className="text-xs font-semibold tracking-[0.25em] uppercase text-terra mb-4 block">
+                Especialidades
+              </span>
+              <h2 className="font-display text-5xl md:text-6xl text-carb leading-[0.92]">
+                LO MÁS
+                <br />
+                <span className="text-terra">PEDIDO</span>
+              </h2>
+            </div>
+            <div className="hidden md:flex items-center gap-3">
+              <button
+                onClick={() => scrollBy(-360)}
+                className="w-12 h-12 rounded-full border border-border flex items-center justify-center hover:border-terra hover:text-terra transition-all duration-300"
+                aria-label="Anterior"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <button
+                onClick={() => scrollBy(360)}
+                className="w-12 h-12 rounded-full border border-border flex items-center justify-center hover:border-terra hover:text-terra transition-all duration-300"
+                aria-label="Siguiente"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          ref={scrollerRef}
+          className="menu-scroll flex gap-5 overflow-x-auto px-6 lg:px-10 pb-4 snap-x snap-mandatory"
+        >
+          {specialties.map((s, i) => (
+            <div
+              key={s.name}
+              className={`snap-start flex-shrink-0 w-[300px] md:w-[340px] reveal reveal-delay-${(i % 4) + 1}`}
+            >
+              <div className="bg-card rounded-[1.5rem] overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-500">
+                <div className="img-zoom-container aspect-[4/3]">
+                  <img src={s.img} alt={s.name} className="w-full h-full object-cover" />
+                </div>
+                <div className="p-6">
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="font-display text-2xl text-carb">{s.name}</h3>
+                    <span className="font-display text-xl text-terra">{s.price}</span>
+                  </div>
+                  <p className="text-muted-foreground text-sm leading-relaxed mb-4 font-light">
+                    {s.desc}
+                  </p>
+                  <button
+                    onClick={() => addToCart({ id: s.name, name: s.name, price: parsePrice(s.price), img: s.img })}
+                    className="w-full py-3 rounded-xl bg-secondary text-carb text-sm font-semibold hover:bg-terra hover:text-manteca transition-all duration-300 flex items-center justify-center gap-2"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Agregar
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Story */}
+      <section id="historia" className="py-28 md:py-36 bg-carb relative grain-dark overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
+          <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+            <div className="reveal-left">
+              <span className="text-xs font-semibold tracking-[0.25em] uppercase text-terra mb-4 block">
+                Nuestra Historia
+              </span>
+              <h2 className="font-display text-5xl md:text-6xl text-manteca leading-[0.92] mb-8">
+                DE LA CALLE
+                <br />
+                <span className="text-terra italic font-serif text-5xl md:text-6xl">
+                  al corazón
+                </span>
+              </h2>
+              <div className="space-y-5">
+                <p className="text-manteca/60 text-base leading-relaxed font-light">
+                  Todo empezó en 1987, cuando Doña Lupe instaló su comal de tres quemadores en la
+                  esquina de Revolución y Allende. Con $200 pesos de ahorro, compró un kilo de masa
+                  y medio de carnitas.
+                </p>
+                <p className="text-manteca/60 text-base leading-relaxed font-light">
+                  No tenía toldo, no tenía sillas. Solo tortillas calientes, carne jugosa, y una
+                  salsa que hacía llorar de felicidad. La fila creció. Los vecinos trajeron a sus
+                  hijos, y los hijos trajeron a los suyos.
+                </p>
+                <p className="text-manteca/60 text-base leading-relaxed font-light">
+                  Hoy, El Sazón Callejero sigue en la misma esquina. La receta de la salsa sigue
+                  siendo secreto familiar. Y la fila... bueno, la fila sigue creciendo.
+                </p>
+              </div>
+              <div className="flex items-center gap-4 mt-10">
+                <div
+                  className="w-14 h-14 rounded-full overflow-hidden border-2"
+                  style={{ borderColor: "color-mix(in oklch, var(--terra) 30%, transparent)" }}
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&q=80&auto=format"
+                    alt="Doña Lupe, fundadora"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div>
+                  <p className="text-manteca font-semibold text-sm">Doña Lupe García</p>
+                  <p className="text-manteca/50 text-xs">Fundadora & Maestra del Sazón</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="reveal-right">
+              <div className="relative">
+                <div className="rounded-[2rem] overflow-hidden shadow-2xl">
+                  <img
+                    src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=85&auto=format"
+                    alt="Puesto de tacos callejero mexicano"
+                    className="w-full h-full object-cover aspect-[4/5]"
+                  />
+                </div>
+                <div className="absolute -bottom-5 -left-5 bg-terra text-manteca rounded-2xl px-6 py-4 shadow-xl">
+                  <p className="font-display text-4xl leading-none">37</p>
+                  <p className="text-xs mt-1 opacity-80">Años de historia</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      {/* Contact */}
+      <section
+        id="contacto"
+        className="py-28 md:py-36 bg-carb relative grain-dark overflow-hidden"
+      >
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <div className="reveal-left">
+              <span className="text-xs font-semibold tracking-[0.25em] uppercase text-terra mb-4 block">
+                Visítanos
+              </span>
+              <h2 className="font-display text-5xl md:text-6xl text-manteca leading-[0.92] mb-8">
+                LA CALLE
+                <br />
+                <span className="text-terra">TE ESPERA</span>
+              </h2>
+
+              <div className="space-y-6 mb-10">
+                {[
+                  {
+                    color: "terra",
+                    label: "Dirección",
+                    lines: ["Av. Revolución 847, Col. San Ángel", "Ciudad de México, CDMX 01000"],
+                    path: "M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z M15 11a3 3 0 11-6 0 3 3 0 016 0z",
+                  },
+                  {
+                    color: "verde",
+                    label: "Horario",
+                    lines: ["Lunes a Domingo", "9:00 AM — 11:00 PM"],
+                    path: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
+                  },
+                  {
+                    color: "oro",
+                    label: "Teléfono",
+                    lines: ["+52 55 1234 5678", "Ordénanos por WhatsApp"],
+                    path: "M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z",
+                  },
+                ].map((c) => (
+                  <div key={c.label} className="flex items-start gap-4">
+                    <div
+                      className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5"
+                      style={{
+                        background: `color-mix(in oklch, var(--${c.color}) 18%, transparent)`,
+                      }}
+                    >
+                      <svg
+                        className={`w-5 h-5 text-${c.color}`}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        viewBox="0 0 24 24"
+                      >
+                        {c.path.split(" M").map((d, i) => (
+                          <path
+                            key={i}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d={(i === 0 ? "" : "M") + d}
+                          />
+                        ))}
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="text-manteca font-semibold text-sm mb-1">{c.label}</p>
+                      <p className="text-manteca/60 text-sm leading-relaxed font-light">
+                        {c.lines[0]}
+                        <br />
+                        {c.lines[1]}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href="https://maps.app.goo.gl/yDubSz1hSt9jVSzaA?g_st=ai"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary bg-terra text-manteca px-8 py-3.5 rounded-full text-sm font-semibold hover:bg-salsa transition-all duration-300 inline-flex items-center gap-2"
+                >
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                  </svg>
+                  Cómo llegar
+                </a>
+                <a
+                  href="#"
+                  className="px-8 py-3.5 rounded-full text-sm font-semibold text-manteca border border-manteca/30 hover:border-manteca transition-all duration-300 inline-flex items-center gap-2"
+                >
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z" />
+                  </svg>
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+
+            <div className="reveal-right">
+              <div className="relative">
+                <div className="rounded-[2rem] overflow-hidden shadow-2xl">
+                  <iframe
+                    src="https://maps.google.com/maps?q=Av.%20Revoluci%C3%B3n%20847,%20San%20Angel,%20Ciudad%20de%20Mexico&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="w-full h-full aspect-[4/5]"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-carb border-t border-manteca/10 py-16">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10">
+          <div className="grid md:grid-cols-4 gap-10 mb-14">
+            <div className="md:col-span-2">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-9 h-9 bg-terra rounded-full flex items-center justify-center">
+                  <svg
+                    className="w-4 h-4 text-manteca"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                  >
+                    <path d="M4 12h16M4 12l4-4m-4 4l4 4" />
+                  </svg>
+                </div>
+                <span className="font-display text-2xl tracking-wide text-manteca leading-none">
+                  EL SAZÓN
+                </span>
+              </div>
+              <p className="text-manteca/50 text-sm leading-relaxed max-w-sm font-light">
+                Burritos, tacos y tortas hechos con amor desde 1987. La calle nos enseñó que lo
+                mejor no necesita ser complicado. Solo buenos ingredientes, buena mano, y buen
+                sazón.
+              </p>
+            </div>
+            <div>
+              <p className="font-display text-lg text-manteca mb-5">Menú</p>
+              <ul className="space-y-3">
+                {["Burritos", "Tacos", "Tortas", "Gorditas"].map((x) => (
+                  <li key={x}>
+                    <a
+                      href="#menu"
+                      className="text-manteca/50 text-sm hover:text-terra transition-colors duration-200 font-light"
+                    >
+                      {x}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="font-display text-lg text-manteca mb-5">Nosotros</p>
+              <ul className="space-y-3">
+                {[
+                  ["Nuestra Historia", "#historia"],
+                  ["La Experiencia", "#experiencia"],
+                  ["Ubicación", "#contacto"],
+                  ["Catering", "#"],
+                  ["Franquicias", "#"],
+                ].map(([l, h]) => (
+                  <li key={l}>
+                    <a
+                      href={h}
+                      className="text-manteca/50 text-sm hover:text-terra transition-colors duration-200 font-light"
+                    >
+                      {l}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="border-t border-manteca/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p className="text-manteca/40 text-xs font-light">
+              © {new Date().getFullYear()} El Sazón Callejero. Todos los derechos reservados.
+            </p>
+            <div className="flex items-center gap-6 text-manteca/50">
+              <a href="#" aria-label="Twitter" className="hover:text-terra transition-colors">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z" />
+                </svg>
+              </a>
+              <a href="#" aria-label="Instagram" className="hover:text-terra transition-colors">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                </svg>
+              </a>
+              <a href="#" aria-label="YouTube" className="hover:text-terra transition-colors">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
