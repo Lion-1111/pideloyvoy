@@ -2,12 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import {
   type Order,
+  type DeliveryInfo,
   TABLE_TOKENS,
   resolveTableInfo,
   createOrder,
   subscribeToOrders,
 } from "../lib/orders-store";
-import { getAdminMenuItems, type AdminMenuItem } from "../lib/admin-store";
+import { getAdminMenuItems, getAdminConfig, type AdminMenuItem } from "../lib/admin-store";
 import { CartDrawer, type CartItem } from "../components/CartDrawer";
 import { OrderTrackingModal } from "../components/OrderTrackingModal";
 import { HeroCarousel } from "../components/HeroCarousel";
@@ -146,25 +147,63 @@ function Home() {
   const cartTotal = cartItems.reduce((s, i) => s + i.price * i.qty, 0);
 
   // Send Order Flow: 1) Save to KDS -> 2) Open WhatsApp -> 3) Open Tracking Stepper
-  const handleCheckout = (notes: string) => {
+  const handleCheckout = (
+    notes: string,
+    deliveryInfo?: DeliveryInfo,
+    orderType: "mesa" | "llevar" | "domicilio" = "mesa"
+  ) => {
     if (cartItems.length === 0) return;
     const currentTable = resolveTableInfo(tableToken);
-    const order = createOrder(tableToken, cartItems, notes);
+    const order = createOrder(tableToken, cartItems, notes, deliveryInfo, orderType);
 
     setActiveOrder(order);
     setCartItems([]);
     setCartOpen(false);
     setTrackingOpen(true);
 
-    const total = cartItems.reduce((s, i) => s + i.price * i.qty, 0);
-    const whatsappMsg = encodeURIComponent(
-      `🌮 *NUEVO PEDIDO #${order.orderNumber}*\n` +
+    const config = getAdminConfig();
+    const cleanPhone = (config.whatsapp || "525512345678").replace(/[^0-9]/g, "");
+
+    let whatsappText = "";
+    if (orderType === "domicilio" && deliveryInfo) {
+      const gpsLink = deliveryInfo.gpsLocation
+        ? `https://www.google.com/maps?q=${deliveryInfo.gpsLocation.lat},${deliveryInfo.gpsLocation.lng}`
+        : null;
+
+      whatsappText =
+        `🌮 *NUEVO PEDIDO A DOMICILIO #${order.orderNumber}*\n` +
+        `👤 *Cliente:* ${deliveryInfo.customerName}\n` +
+        `📞 *Teléfono:* ${deliveryInfo.phone}\n` +
+        `📍 *Dirección:* ${deliveryInfo.calle} #${deliveryInfo.numero}, Col. ${deliveryInfo.colonia || "S/C"}\n` +
+        (deliveryInfo.entreCalles ? `🧭 *Entre calles:* ${deliveryInfo.entreCalles}\n` : "") +
+        (deliveryInfo.referencias ? `🏠 *Referencias:* ${deliveryInfo.referencias}\n` : "") +
+        (gpsLink ? `🗺️ *Ubicación GPS:* ${gpsLink}\n` : "") +
+        `\n*Platillos:* \n` +
+        cartItems.map((i) => `• ${i.qty}× ${i.name} — $${i.price * i.qty}`).join("\n") +
+        (notes ? `\n\n📝 *Nota cocina:* ${notes}` : "") +
+        `\n\n💵 *Método de pago:* ${deliveryInfo.paymentMethod === "efectivo" ? "Efectivo" : "Transferencia"}` +
+        (deliveryInfo.cashChangeFor ? ` (${deliveryInfo.cashChangeFor})` : "") +
+        `\n💰 *TOTAL A PAGAR:* $${order.total}`;
+    } else if (orderType === "llevar") {
+      whatsappText =
+        `🌮 *NUEVO PEDIDO PARA LLEVAR #${order.orderNumber}*\n` +
+        `👤 *Cliente:* ${deliveryInfo?.customerName || "Cliente"}\n` +
+        `📞 *Teléfono:* ${deliveryInfo?.phone || "N/A"}\n\n` +
+        `*Platillos:* \n` +
+        cartItems.map((i) => `• ${i.qty}× ${i.name} — $${i.price * i.qty}`).join("\n") +
+        (notes ? `\n\n📝 *Nota cocina:* ${notes}` : "") +
+        `\n\n💰 *Total:* $${order.total}`;
+    } else {
+      whatsappText =
+        `🌮 *NUEVO PEDIDO EN MESA #${order.orderNumber}*\n` +
         `📍 *${currentTable.tableName}* (Zona ${currentTable.zone})\n\n` +
         cartItems.map((i) => `• ${i.qty}× ${i.name} — $${i.price * i.qty}`).join("\n") +
         (notes ? `\n\n📝 *Nota:* ${notes}` : "") +
-        `\n\n*Total:* $${total}`
-    );
-    window.open(`https://wa.me/525512345678?text=${whatsappMsg}`, "_blank");
+        `\n\n*Total:* $${order.total}`;
+    }
+
+    const whatsappMsg = encodeURIComponent(whatsappText);
+    window.open(`https://wa.me/${cleanPhone}?text=${whatsappMsg}`, "_blank");
   };
 
   const currentTableInfo = resolveTableInfo(tableToken);

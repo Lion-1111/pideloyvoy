@@ -35,6 +35,8 @@ export type RestaurantConfig = {
   currency: string;
   schedule: string;
   primaryColor: string;
+  deliveryFee?: number;
+  minDeliveryOrder?: number;
 };
 
 export type Shift = {
@@ -162,6 +164,8 @@ const INITIAL_CONFIG: RestaurantConfig = {
   currency: "MXN ($)",
   schedule: "Lunes a Domingo · 12:00 PM — 11:00 PM",
   primaryColor: "#ea580c",
+  deliveryFee: 25,
+  minDeliveryOrder: 150,
 };
 
 const INITIAL_SHIFT: Shift = {
@@ -250,6 +254,7 @@ export function getAdminConfig(): RestaurantConfig {
 export function saveAdminConfig(cfg: RestaurantConfig) {
   if (typeof window === "undefined") return;
   localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+  window.dispatchEvent(new CustomEvent("patron:config-updated", { detail: cfg }));
 }
 
 export function getAdminShift(): Shift {

@@ -303,6 +303,12 @@ function CocinaKDS() {
                           {ord.tableName}
                         </span>
                         <span className="text-xs text-stone-400">({ord.zone})</span>
+                        {ord.type === "domicilio" && (
+                          <span className="bg-emerald-500/20 text-emerald-400 text-[10px] px-2 py-0.5 rounded-full border border-emerald-500/30 font-bold">🛵 Domicilio</span>
+                        )}
+                        {ord.type === "llevar" && (
+                          <span className="bg-amber-500/20 text-amber-400 text-[10px] px-2 py-0.5 rounded-full border border-amber-500/30 font-bold">🥡 Llevar</span>
+                        )}
                       </div>
                       <span className="text-[11px] text-stone-400 font-mono">
                         Comanda #{ord.orderNumber}
@@ -347,6 +353,42 @@ function CocinaKDS() {
                         </div>
                       ))}
                     </div>
+
+                    {/* Domicilio Delivery Info */}
+                    {ord.type === "domicilio" && ord.deliveryInfo && (
+                      <div className="bg-emerald-900/20 border border-emerald-500/30 rounded-xl p-2.5 mt-3">
+                        <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider block mb-1">
+                          🛵 ENTREGA A DOMICILIO
+                        </span>
+                        <p className="text-xs text-white font-semibold">{ord.deliveryInfo.customerName}</p>
+                        <p className="text-xs text-stone-300">📞 {ord.deliveryInfo.phone}</p>
+                        {ord.deliveryInfo.calle && (
+                          <p className="text-xs text-stone-300">
+                            📍 {ord.deliveryInfo.calle} #{ord.deliveryInfo.numero}{ord.deliveryInfo.colonia ? `, Col. ${ord.deliveryInfo.colonia}` : ""}
+                          </p>
+                        )}
+                        {ord.deliveryInfo.entreCalles && (
+                          <p className="text-xs text-stone-400">Entre: {ord.deliveryInfo.entreCalles}</p>
+                        )}
+                        {ord.deliveryInfo.referencias && (
+                          <p className="text-xs text-stone-400 italic">Ref: {ord.deliveryInfo.referencias}</p>
+                        )}
+                        {ord.deliveryInfo.gpsLocation && (
+                          <a
+                            href={`https://www.google.com/maps?q=${ord.deliveryInfo.gpsLocation.lat},${ord.deliveryInfo.gpsLocation.lng}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs text-emerald-400 underline flex items-center gap-1 mt-1"
+                          >
+                            📍 Ver en mapa GPS
+                          </a>
+                        )}
+                        <p className="text-xs text-amber-400 font-bold mt-1">
+                          💵 {ord.deliveryInfo.paymentMethod === "efectivo" ? "Paga en efectivo" : "Pago por transferencia"}
+                          {ord.deliveryInfo.cashChangeFor ? ` · cambio de ${ord.deliveryInfo.cashChangeFor}` : ""}
+                        </p>
+                      </div>
+                    )}
 
                     {/* Customer Notes */}
                     {ord.customerNotes && (

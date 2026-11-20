@@ -10,16 +10,30 @@ export type OrderItem = {
   notes?: string;
 };
 
+export type DeliveryInfo = {
+  customerName: string;
+  phone: string;
+  colonia?: string;
+  calle?: string;
+  numero?: string;
+  entreCalles?: string;
+  referencias?: string;
+  gpsLocation?: { lat: number; lng: number };
+  paymentMethod?: "efectivo" | "transferencia";
+  cashChangeFor?: string;
+};
+
 export type Order = {
   id: string;
   orderNumber: number;
   tableName: string;
   zone: string;
-  type: "mesa" | "llevar";
+  type: "mesa" | "llevar" | "domicilio";
   status: OrderStatus;
   items: OrderItem[];
   total: number;
   customerNotes?: string;
+  deliveryInfo?: DeliveryInfo;
   createdAt: string; // ISO
 };
 
@@ -170,7 +184,9 @@ function saveOrders(orders: Order[], notifyKitchen = false) {
 export function createOrder(
   token: string,
   items: OrderItem[],
-  customerNotes?: string
+  customerNotes?: string,
+  deliveryInfo?: DeliveryInfo,
+  orderType?: "mesa" | "llevar" | "domicilio"
 ): Order {
   const table = resolveTableInfo(token);
   const currentOrders = getOrders();
@@ -179,16 +195,32 @@ export function createOrder(
     ? Math.max(...currentOrders.map(o => o.orderNumber)) + 1 
     : 1042;
 
+  const finalType: "mesa" | "llevar" | "domicilio" =
+    orderType || (deliveryInfo ? "domicilio" : table.type);
+
+  const displayTable =
+    finalType === "domicilio"
+      ? `Domicilio: ${deliveryInfo?.customerName || "Cliente"}`
+      : finalType === "llevar"
+      ? "Para Llevar (Mostrador)"
+      : table.tableName;
+
+  const displayZone =
+    finalType === "domicilio"
+      ? deliveryInfo?.colonia ? `Col. ${deliveryInfo.colonia}` : "A Domicilio"
+      : table.zone;
+
   const newOrder: Order = {
     id: "ord-" + nextNumber,
     orderNumber: nextNumber,
-    tableName: table.tableName,
-    zone: table.zone,
-    type: table.type,
+    tableName: displayTable,
+    zone: displayZone,
+    type: finalType,
     status: "recibido",
     items,
     total: items.reduce((s, i) => s + i.price * i.qty, 0),
     customerNotes,
+    deliveryInfo,
     createdAt: new Date().toISOString(),
   };
 

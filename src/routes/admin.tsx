@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { compressImage } from "../lib/image-utils";
 import {
   type AdminMenuItem,
   type AdminTable,
@@ -40,6 +41,8 @@ function AdminPanel() {
   const [tableModalOpen, setTableModalOpen] = useState(false);
   const [staffModalOpen, setStaffModalOpen] = useState(false);
   const [qrModalTable, setQrModalTable] = useState<AdminTable | null>(null);
+  const [imgUploading, setImgUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form states
   const [dishForm, setDishForm] = useState({
@@ -246,6 +249,22 @@ function AdminPanel() {
     e.preventDefault();
     saveAdminConfig(config);
     alert("Configuración del restaurante guardada con éxito.");
+  };
+
+  // ── IMAGE UPLOAD ───────────────────────────────────────────────────────────
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImgUploading(true);
+    try {
+      const compressed = await compressImage(file);
+      setDishForm((f) => ({ ...f, img: compressed }));
+    } catch {
+      alert("Error al procesar la imagen. Intenta con otra foto.");
+    } finally {
+      setImgUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
   };
 
   return (
@@ -619,12 +638,26 @@ function AdminPanel() {
                 <span className="text-xs font-bold text-stone-400 uppercase tracking-wider block mb-1">
                   Platillo Estrella
                 </span>
-                <span className="font-serif text-xl font-bold text-white truncate block">
-                  Burrito El Patrón
-                </span>
-                <span className="text-[11px] text-emerald-400 block mt-2 font-semibold">
-                  ★ El más pedido de hoy
-                </span>
+                {(() => {
+                  const itemCounts: Record<string, { name: string; count: number }> = {};
+                  orders.forEach((o) =>
+                    o.items.forEach((i) => {
+                      if (!itemCounts[i.id]) itemCounts[i.id] = { name: i.name, count: 0 };
+                      itemCounts[i.id].count += i.qty;
+                    })
+                  );
+                  const topItem = Object.values(itemCounts).sort((a, b) => b.count - a.count)[0];
+                  return (
+                    <>
+                      <span className="font-serif text-xl font-bold text-white truncate block">
+                        {topItem?.name ?? "Sin pedidos aún"}
+                      </span>
+                      <span className="text-[11px] text-emerald-400 block mt-2 font-semibold">
+                        {topItem ? `★ El más pedido · ${topItem.count} veces` : "Haz tu primer pedido para ver el ranking"}
+                      </span>
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </div>
@@ -773,6 +806,37 @@ function AdminPanel() {
                 />
               </div>
 
+              {/* Delivery Config */}
+              <div className="border-t border-[#26170f] pt-4">
+                <p className="text-xs font-bold text-orange-400 uppercase tracking-wider mb-3">🛵 Configuración de Domicilio</p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-bold text-stone-300 block mb-1.5">
+                      Costo de Envío ($)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={config.deliveryFee ?? 25}
+                      onChange={(e) => setConfig({ ...config, deliveryFee: Number(e.target.value) })}
+                      className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-stone-300 block mb-1.5">
+                      Pedido Mínimo Domicilio ($)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={config.minDeliveryOrder ?? 150}
+                      onChange={(e) => setConfig({ ...config, minDeliveryOrder: Number(e.target.value) })}
+                      className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
               <button
                 type="submit"
                 className="w-full py-4 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-bold text-sm tracking-wide shadow-lg transition-all cursor-pointer"
@@ -858,7 +922,7 @@ function AdminPanel() {
                   <label className="font-bold text-stone-300 block mb-1">URL Foto (o /burrito 1.jpg)</label>
                   <input
                     type="text"
-                    value={dishForm.img}
+                    value={dishForm.img.startsWith("data:") ? "" : dishForm.img}
                     onChange={(e) => setDishForm({ ...dishForm, img: e.target.value })}
                     placeholder="/burrito 1.jpg"
                     className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-orange-500"
@@ -873,6 +937,43 @@ function AdminPanel() {
                     placeholder="Ej: EL MÁS PEDIDO, NUEVO"
                     className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-orange-500"
                   />
+                </div>
+              </div>
+
+              {/* Image Upload + Preview */}
+              <div>
+                <label className="font-bold text-stone-300 block mb-2">📷 Subir Foto desde Dispositivo</label>
+                <div className="flex items-center gap-3">
+                  {dishForm.img && (
+                    <img
+                      src={dishForm.img}
+                      alt="preview"
+                      className="w-16 h-16 object-cover rounded-xl border border-[#352115]"
+                      onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                    />
+                  )}
+                  <div className="flex flex-col gap-1.5 flex-1">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={imgUploading}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="px-3 py-2 rounded-xl bg-[#22160e] hover:bg-[#2f1f14] border border-[#352115] text-stone-300 hover:text-white text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
+                    >
+                      {imgUploading ? "⏳ Procesando..." : "📂 Elegir imagen (cámara o galería)"}
+                    </button>
+                    {dishForm.img && dishForm.img.startsWith("data:") && (
+                      <span className="text-[10px] text-emerald-400 font-semibold">✅ Foto cargada correctamente</span>
+                    )}
+                    <span className="text-[10px] text-stone-500">La imagen se comprime automáticamente para ahorrar espacio</span>
+                  </div>
                 </div>
               </div>
 
