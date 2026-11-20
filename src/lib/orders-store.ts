@@ -38,6 +38,28 @@ export const TABLE_TOKENS: Record<string, TableTokenInfo> = {
   llevar: { tableName: "Para Llevar", zone: "Mostrador", type: "llevar" },
 };
 
+export function resolveTableInfo(token: string): TableTokenInfo {
+  if (typeof window !== "undefined") {
+    try {
+      const raw = localStorage.getItem("patron_admin_tables_v1");
+      if (raw) {
+        const tables = JSON.parse(raw) as Array<{ token: string; name: string; zone: string; number: string }>;
+        const found = tables.find((t) => t.token === token);
+        if (found) {
+          return {
+            tableName: found.name,
+            zone: found.zone,
+            type: found.number === "0" ? "llevar" : "mesa",
+          };
+        }
+      }
+    } catch {
+      // fallback
+    }
+  }
+  return TABLE_TOKENS[token] || { tableName: "Mesa 5", zone: "Interior", type: "mesa" };
+}
+
 const STORAGE_KEY = "patron_orders_v1";
 
 // Initial seed orders for realistic demo
@@ -150,7 +172,7 @@ export function createOrder(
   items: OrderItem[],
   customerNotes?: string
 ): Order {
-  const table = TABLE_TOKENS[token] || { tableName: "Mesa 5", zone: "Interior", type: "mesa" };
+  const table = resolveTableInfo(token);
   const currentOrders = getOrders();
 
   const nextNumber = currentOrders.length > 0 
