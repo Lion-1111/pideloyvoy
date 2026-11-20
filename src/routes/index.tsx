@@ -14,59 +14,92 @@ type CartItem = {
   qty: number;
 };
 
-function parsePrice(str: string): number {
-  const m = str.match(/(\d+)/);
-  return m ? parseInt(m[1], 10) : 0;
-}
+type MenuItem = {
+  id: string;
+  name: string;
+  price: number;
+  desc: string;
+  img: string;
+  category: "Burritos" | "Tortas" | "Tacos";
+  badge?: string;
+};
 
-const menuTiles = [
+const menuList: MenuItem[] = [
   {
-    span: "lg:col-span-7 lg:row-span-2",
-    minH: "min-h-[400px] lg:min-h-[560px]",
-    title: "BURRITOS",
-    titleSize: "text-4xl lg:text-5xl",
-    desc: "Tortilla de harina rellena de carne asada, frijoles refritos, arroz, queso fundido, guacamole y salsa roja. Un clásico bien hecho.",
-    tag: "Favorito",
-    tagBg: "bg-terra",
-    price: "Desde $89",
-    img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=900&q=85&auto=format",
-    alt: "Burrito grande de carne asada con guacamole",
-    cta: true,
+    id: "burrito-patron",
+    category: "Burritos",
+    badge: "EL MÁS PEDIDO",
+    name: "Burrito El Patrón",
+    price: 110,
+    desc: "El mejor burrito de la ciudad. Tortilla de harina recién hecha, carne asada, arroz, frijoles puercos, queso Oaxaca fundido, aguacate y pico de gallo.",
+    img: "/burrito 1.jpg",
   },
   {
-    span: "lg:col-span-5",
-    minH: "min-h-[280px]",
-    title: "TACOS",
-    titleSize: "text-3xl",
-    desc: "Asada, pastor, lengua, tripa. Con cebolla, cilantro y limón.",
-    tag: "Clásico",
-    tagBg: "bg-verde",
-    price: "Desde $15 c/u",
-    img: "https://images.unsplash.com/photo-1613514785943-29006d4550fa?w=700&q=85&auto=format",
-    alt: "Tacos de carne asada",
+    id: "burrito-norteno",
+    category: "Burritos",
+    name: "Burrito Norteño",
+    price: 95,
+    desc: "Carne deshebrada en salsa roja, frijoles refritos, queso fundido, aguacate y crema. Tortilla grande de harina.",
+    img: "/burrito 2.jpg",
   },
   {
-    span: "lg:col-span-5",
-    minH: "min-h-[280px]",
-    title: "TORTAS",
-    titleSize: "text-3xl",
-    desc: "Pan telera crujiente con milanesa, pierna, jamón y aguacate.",
-    tag: "Especialidad",
-    tagBg: "bg-oro",
-    price: "Desde $75",
-    img: "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?w=700&q=85&auto=format",
-    alt: "Torta cubana",
+    id: "burrito-bistec",
+    category: "Burritos",
+    name: "Burrito de Bistec",
+    price: 105,
+    desc: "Bistec a la plancha en tiras, pimientos asados, cebolla, queso fundido y salsa de la casa. Generoso y jugoso.",
+    img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&q=85&auto=format",
   },
-
   {
-    span: "lg:col-span-12",
-    minH: "min-h-[280px]",
-    title: "GORDITAS",
-    titleSize: "text-3xl",
-    desc: "De nata doradas, rellenas de queso, chicharrón o frijol.",
-    price: "Desde $30",
-    img: "https://images.unsplash.com/photo-1504544750208-dc0358e63f7f?w=700&q=85&auto=format",
-    alt: "Gorditas doradas",
+    id: "torta-cubana",
+    category: "Tortas",
+    badge: "LA MÁS PEDIDA",
+    name: "Torta Cubana",
+    price: 120,
+    desc: "Milanesa crujiente, pierna horneada, jamón ahumado, salchicha dorada, queso Oaxaca fundido, aguacate y frijoles en pan telera artesanal.",
+    img: "/torta 1.jpg",
+  },
+  {
+    id: "torta-ahogada",
+    category: "Tortas",
+    name: "Torta Ahogada",
+    price: 95,
+    desc: "Birote salado con carnitas doradas, bañado en salsa caliente de jitomate y especias con cebolla morada desflemada.",
+    img: "/torta 2.jpg",
+  },
+  {
+    id: "torta-milanesa",
+    category: "Tortas",
+    name: "Torta de Milanesa",
+    price: 90,
+    desc: "Milanesa empanizada dorada, frijoles refritos, aguacate hass, jitomate, cebolla blanca y aderezo especial de la casa.",
+    img: "https://images.unsplash.com/photo-1555243896-c709bfa0b564?w=800&q=85&auto=format",
+  },
+  {
+    id: "tacos-pastor",
+    category: "Tacos",
+    badge: "EL FAVORITO",
+    name: "Tacos al Pastor",
+    price: 70,
+    desc: "Orden de 3 tacos. Carne marinada en achiote tradicional al trompo con piña asada, cebollita picada, cilantro y salsa verde.",
+    img: "/tacos 1.jpg",
+  },
+  {
+    id: "tacos-asada",
+    category: "Tacos",
+    name: "Tacos de Asada",
+    price: 80,
+    desc: "Orden de 3 tacos. Carne de res asada al carbón de mezquite en tortillas recién salidas del comal con guacamole artesanal.",
+    img: "https://images.unsplash.com/photo-1613514785943-29006d4550fa?w=800&q=85&auto=format",
+  },
+  {
+    id: "tacos-birria",
+    category: "Tacos",
+    badge: "CON CONSOMÉ",
+    name: "Quesabirrias",
+    price: 85,
+    desc: "3 quesadillas con carne jugosa de birria doradas al comal, cilantro, cebolla y su tazón de consomé caliente para chopear.",
+    img: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=800&q=85&auto=format",
   },
 ];
 
@@ -243,66 +276,64 @@ function CartDrawer({
       />
       {/* Drawer */}
       <div
-        className={`fixed top-0 right-0 bottom-0 z-[80] w-full max-w-[400px] bg-manteca flex flex-col shadow-2xl transition-transform duration-500 ${open ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed top-0 right-0 bottom-0 z-[80] w-full max-w-[420px] bg-[#140e09] text-white border-l border-[#2c1c13] flex flex-col shadow-2xl transition-transform duration-500 ${open ? "translate-x-0" : "translate-x-full"}`}
         style={{ transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)" }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-border">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-[#2c1c13]">
           <div className="flex items-center gap-3">
-            <svg className="w-5 h-5 text-terra" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-            <span className="font-display text-xl text-carb">Tu Orden</span>
+            <div className="w-8 h-8 rounded-full bg-orange-600/20 text-orange-500 flex items-center justify-center font-bold">
+              🛒
+            </div>
+            <span className="font-serif text-xl font-bold text-white">Tu Pedido</span>
             {count > 0 && (
-              <span className="bg-terra text-manteca text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">{count}</span>
+              <span className="bg-orange-600 text-white text-xs font-bold rounded-full px-2 py-0.5">{count}</span>
             )}
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full hover:bg-secondary flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-full hover:bg-[#25170f] text-stone-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Cerrar carrito"
           >
-            <svg className="w-5 h-5 text-carb" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
         {/* Items */}
-        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3.5">
           {items.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full gap-4 text-center py-16">
-              <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center">
-                <svg className="w-9 h-9 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
+              <div className="w-20 h-20 rounded-full bg-[#1e130c] flex items-center justify-center text-3xl">
+                🌮
               </div>
               <div>
-                <p className="font-display text-xl text-carb">Tu orden está vacía</p>
-                <p className="text-muted-foreground text-sm mt-1">Agrega algo del menú para comenzar</p>
+                <p className="font-serif text-xl text-white font-bold">Tu carrito está vacío</p>
+                <p className="text-stone-400 text-sm mt-1">Selecciona tus platillos favoritos del menú</p>
               </div>
             </div>
           ) : (
             items.map((item) => (
-              <div key={item.id} className="flex items-center gap-4 bg-card rounded-2xl p-3">
+              <div key={item.id} className="flex items-center gap-3.5 bg-[#1b120c] border border-[#2b1b12] rounded-2xl p-3">
                 <img src={item.img} alt={item.name} className="w-16 h-16 rounded-xl object-cover flex-shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-carb text-sm leading-tight truncate">{item.name}</p>
-                  <p className="text-terra font-display text-base mt-0.5">${item.price}</p>
+                  <p className="font-bold text-white text-sm leading-tight truncate">{item.name}</p>
+                  <p className="text-orange-500 font-bold text-base mt-0.5">${item.price}</p>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <button
                     onClick={() => onRemove(item.id)}
-                    className="w-7 h-7 rounded-full border border-border flex items-center justify-center hover:border-terra hover:text-terra transition-colors text-carb"
+                    className="w-7 h-7 rounded-full border border-[#3b271b] bg-[#22150e] text-stone-300 hover:border-orange-500 hover:text-orange-500 flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M20 12H4" />
                     </svg>
                   </button>
-                  <span className="font-semibold text-carb text-sm w-5 text-center">{item.qty}</span>
+                  <span className="font-bold text-white text-sm w-5 text-center">{item.qty}</span>
                   <button
                     onClick={() => onAdd(item.id)}
-                    className="w-7 h-7 rounded-full bg-terra text-manteca flex items-center justify-center hover:bg-salsa transition-colors"
+                    className="w-7 h-7 rounded-full bg-orange-600 text-white flex items-center justify-center hover:bg-orange-500 transition-colors cursor-pointer"
                   >
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -310,10 +341,10 @@ function CartDrawer({
                   </button>
                   <button
                     onClick={() => onDelete(item.id)}
-                    className="w-7 h-7 rounded-full hover:bg-red-50 flex items-center justify-center ml-1 transition-colors"
+                    className="w-7 h-7 rounded-full hover:bg-red-500/20 text-stone-500 hover:text-red-400 flex items-center justify-center ml-1 transition-colors cursor-pointer"
                     aria-label="Eliminar"
                   >
-                    <svg className="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
                   </button>
@@ -325,19 +356,19 @@ function CartDrawer({
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="px-6 py-5 border-t border-border space-y-4">
+          <div className="px-6 py-5 border-t border-[#2c1c13] space-y-4 bg-[#110b07]">
             <div className="flex items-center justify-between">
-              <span className="text-muted-foreground text-sm">{count} {count === 1 ? "artículo" : "artículos"}</span>
+              <span className="text-stone-400 text-sm">{count} {count === 1 ? "platillo" : "platillos"}</span>
               <div className="text-right">
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">Total</p>
-                <p className="font-display text-2xl text-carb">${total}</p>
+                <p className="text-xs text-stone-400 uppercase tracking-wider">Total</p>
+                <p className="font-serif text-3xl font-black text-orange-500">${total}</p>
               </div>
             </div>
             <a
               href={`https://wa.me/525512345678?text=${whatsappMsg}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full bg-[#25D366] text-white py-4 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#1ebe5d] transition-colors duration-300"
+              className="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white py-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all duration-300"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z" />
@@ -348,9 +379,9 @@ function CartDrawer({
               onClick={() => {
                 items.forEach((i) => onDelete(i.id));
               }}
-              className="w-full py-2.5 rounded-2xl text-sm text-muted-foreground hover:text-terra transition-colors"
+              className="w-full py-2 rounded-xl text-xs text-stone-500 hover:text-orange-500 transition-colors cursor-pointer"
             >
-              Vaciar orden
+              Vaciar carrito
             </button>
           </div>
         )}
@@ -366,7 +397,13 @@ function Home() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>("Todos");
+  const categories = ["Todos", "Burritos", "Tortas", "Tacos"] as const;
   const scrollerRef = useRef<HTMLDivElement>(null);
+
+  const filteredMenuItems = selectedCategory === "Todos" 
+    ? menuList 
+    : menuList.filter(item => item.category === selectedCategory);
 
   const addToCart = useCallback((item: Omit<CartItem, "qty">) => {
     setCartItems((prev) => {
@@ -747,68 +784,103 @@ function Home() {
         </div>
       </section>
 
-      {/* Menu bento */}
-      <section id="menu" className="py-28 md:py-36 bg-manteca">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10">
-          <div className="text-center mb-20 reveal">
-            <span className="text-xs font-semibold tracking-[0.25em] uppercase text-terra mb-4 block">
-              El Menú
+      {/* ── REAL DARK MENU SECTION MATCHING SCREENSHOT ── */}
+      <section id="menu" className="py-24 md:py-32 bg-[#0d0805] text-white relative overflow-hidden">
+        {/* Subtle orange ambient glow */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-96 bg-orange-600/10 blur-[130px] pointer-events-none rounded-full" />
+
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
+          
+          {/* Header Title */}
+          <div className="text-center mb-10">
+            <span className="text-xs font-bold tracking-[0.25em] uppercase text-orange-500 mb-3 block">
+              Menú Tradicional
             </span>
-            <h2 className="font-display text-5xl md:text-7xl text-carb leading-[0.9] mb-5">
-              LO QUE HACEMOS
-              <br />
-              <span className="text-terra">MEJOR</span>
+            <h2 className="font-serif text-4xl md:text-6xl font-black text-white leading-tight mb-4">
+              EL AUTÉNTICO SAZÓN
             </h2>
-            <p className="text-muted-foreground max-w-lg mx-auto text-base font-light">
-              Cada platillo es una historia. Cada mordida, un viaje a las calles de México.
+            <p className="text-stone-400 max-w-lg mx-auto text-sm md:text-base font-light">
+              Preparado al comal con recetas caseras, carne fresca y el toque del Patrón.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-6 auto-rows-[minmax(280px,auto)]">
-            {menuTiles.map((t, i) => (
-              <div key={t.title} className={`${t.span} reveal-scale`} style={{ transitionDelay: `${i * 0.06}s` }}>
-                <div
-                  className={`menu-card group relative h-full ${t.minH} rounded-[2rem] overflow-hidden cursor-pointer`}
+          {/* Categories Filter Tabs (Centered matching screenshot) */}
+          <div className="flex items-center justify-center gap-3 mb-14 flex-wrap">
+            {categories.map((cat) => {
+              const active = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-7 py-2.5 rounded-full text-sm font-bold transition-all duration-300 cursor-pointer ${
+                    active
+                      ? "bg-gradient-to-r from-orange-500 via-orange-600 to-amber-600 text-white shadow-[0_0_24px_rgba(234,88,12,0.6)] border border-orange-400/50 scale-105"
+                      : "bg-[#18110b] text-stone-300 hover:text-white border border-[#2b1c13] hover:border-orange-500/40 hover:bg-[#22160e]"
+                  }`}
                 >
-                  <div className="img-zoom-container absolute inset-0">
-                    <img src={t.img} alt={t.alt} className="w-full h-full object-cover" />
-                  </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-carb/80 via-carb/20 to-transparent" />
-                  <div className="absolute inset-0 p-8 lg:p-10 flex flex-col justify-end">
-                    <div className="flex items-center gap-3 mb-3 flex-wrap">
-                      {t.tag && (
-                        <span
-                          className={`${t.tagBg} text-manteca text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full`}
-                        >
-                          {t.tag}
-                        </span>
-                      )}
-                      <span className="bg-manteca/20 backdrop-blur-sm text-manteca text-[10px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full">
-                        {t.price}
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Menu Grid (3 Columns matching screenshot) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            {filteredMenuItems.map((item) => (
+              <div
+                key={item.id}
+                className="group bg-[#160f0a] rounded-3xl overflow-hidden border border-[#271911] hover:border-orange-500/50 shadow-2xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col"
+              >
+                {/* Image Wrap */}
+                <div className="relative aspect-[16/11] w-full overflow-hidden bg-black/40">
+                  <img
+                    src={item.img}
+                    alt={item.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#160f0a] via-transparent to-black/20 pointer-events-none" />
+                  {item.badge && (
+                    <span className="absolute top-4 left-4 bg-gradient-to-r from-orange-500 to-amber-600 text-white text-[11px] font-black tracking-wider uppercase px-3.5 py-1.5 rounded-full shadow-lg">
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
+
+                {/* Card Body */}
+                <div className="p-6 flex flex-col flex-1 justify-between gap-5">
+                  <div>
+                    <div className="flex items-start justify-between gap-3 mb-2.5">
+                      <h3 className="font-serif text-xl md:text-2xl font-bold text-white tracking-tight leading-tight">
+                        {item.name}
+                      </h3>
+                      <span className="text-xl font-extrabold text-orange-500 tabular-nums">
+                        ${item.price}
                       </span>
                     </div>
-                    <h3
-                      className={`font-display ${t.titleSize} text-manteca mb-2 leading-[0.95]`}
-                    >
-                      {t.title}
-                    </h3>
-                    <p className="text-manteca/70 text-sm leading-relaxed max-w-sm mb-5 font-light">
-                      {t.desc}
+                    <p className="text-stone-400 text-xs md:text-sm font-light leading-relaxed">
+                      {item.desc}
                     </p>
-                    <button
-                      onClick={() => addToCart({ id: t.title, name: t.title.charAt(0) + t.title.slice(1).toLowerCase(), price: parsePrice(t.price), img: t.img })}
-                      className="self-start flex items-center gap-2 bg-manteca/20 backdrop-blur-sm text-manteca text-xs font-semibold uppercase tracking-wider px-4 py-2.5 rounded-full hover:bg-terra hover:text-manteca transition-all duration-300 border border-manteca/30"
-                    >
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                      </svg>
-                      Agregar
-                    </button>
                   </div>
+
+                  <button
+                    onClick={() =>
+                      addToCart({
+                        id: item.id,
+                        name: item.name,
+                        price: item.price,
+                        img: item.img,
+                      })
+                    }
+                    className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-700 hover:from-orange-400 hover:to-amber-500 text-white font-bold text-sm tracking-wide shadow-[0_4px_16px_rgba(234,88,12,0.35)] hover:shadow-[0_6px_24px_rgba(234,88,12,0.55)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <span>+</span> Agregar al carrito
+                  </button>
                 </div>
               </div>
             ))}
           </div>
+
         </div>
       </section>
 
@@ -1236,6 +1308,19 @@ function Home() {
           </div>
         </div>
       </footer>
+      {/* Floating cart button */}
+      {cartCount > 0 && (
+        <button
+          onClick={() => setCartOpen(true)}
+          className="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-orange-500 via-orange-600 to-amber-600 text-white px-6 py-3.5 rounded-full shadow-[0_8px_30px_rgba(234,88,12,0.5)] flex items-center gap-3 font-bold text-sm hover:scale-105 active:scale-95 transition-all cursor-pointer border border-orange-400/40"
+        >
+          <span className="text-lg">🛒</span>
+          <span>Ver orden ({cartCount})</span>
+          <span className="bg-black/30 px-2.5 py-1 rounded-full text-xs font-black">
+            ${cartItems.reduce((s, i) => s + i.price * i.qty, 0)}
+          </span>
+        </button>
+      )}
     </div>
   );
 }
