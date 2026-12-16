@@ -755,14 +755,14 @@ function Home() {
                   </div>
 
                   {/* Card Body */}
-                  <div className="p-4 flex flex-col flex-1 justify-between gap-3">
+                  <div className="max-sm:p-3 p-4 flex flex-col flex-1 justify-between max-sm:gap-2 gap-3">
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <h3 className="font-serif text-lg md:text-xl font-bold text-white tracking-tight leading-tight">
                           {item.name}
                         </h3>
                         <div className="flex flex-col items-end">
-                          <span className="text-lg font-extrabold text-orange-500 tabular-nums">
+                          <span className="max-sm:text-base text-lg font-extrabold text-orange-500 tabular-nums">
                             ${item.price}
                           </span>
                           {isPopular && (
@@ -770,7 +770,7 @@ function Home() {
                           )}
                         </div>
                       </div>
-                      <p className="text-stone-400 text-xs md:text-sm font-light leading-relaxed line-clamp-2">
+                      <p className="max-sm:hidden text-stone-400 text-xs md:text-sm font-light leading-relaxed line-clamp-2">
                         {item.desc}
                       </p>
                     </div>
