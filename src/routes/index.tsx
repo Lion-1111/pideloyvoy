@@ -615,7 +615,7 @@ function Home() {
       })()}
 
       {/* ── REAL DARK MENU SECTION MATCHING USER'S SCREENSHOT ──────────────── */}
-      <section id="menu" className="py-16 md:py-20 bg-[#0d0805] text-white relative overflow-hidden">
+      <section id="menu" className="py-16 md:py-20 bg-[#0d0805] text-white relative overflow-x-clip">
         {/* Subtle orange ambient glow */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-96 bg-orange-600/10 blur-[130px] pointer-events-none rounded-full" />
 
@@ -666,7 +666,7 @@ function Home() {
           </div>
 
           {/* Categories Filter Tabs (Centered matching screenshot) */}
-          <div className="flex items-center md:justify-center gap-2 mb-10 overflow-x-auto pb-4 md:pb-0 px-4 -mx-6 md:mx-0 md:px-0 md:flex-wrap no-scrollbar">
+          <div className="flex items-center md:justify-center gap-2 mb-10 overflow-x-auto pb-4 max-sm:sticky max-sm:top-16 max-sm:z-30 max-sm:bg-[#0d0805]/95 max-sm:backdrop-blur-md max-sm:pt-3 max-sm:mb-6 md:pb-0 px-4 -mx-6 md:mx-0 md:px-0 md:flex-wrap no-scrollbar">
             {MENU_CATEGORIES.map((cat) => {
               const active = selectedCategory === cat;
               return (
@@ -704,7 +704,7 @@ function Home() {
 
           {/* Menu Grid (3 Columns matching screenshot) */}
           {filteredMenuItems.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+            <div className="grid max-sm:grid-cols-2 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 max-sm:gap-3 gap-5 lg:gap-6 max-sm:pb-20">
             {filteredMenuItems.map((item, idx) => {
               const isAgotado = item.available === false;
               const isPopular = item.badge === "🌮 EL FAVORITO" || item.badge === "EL MÁS PEDIDO";
@@ -718,7 +718,7 @@ function Home() {
                   }`}
                 >
                   {/* Image Wrap */}
-                  <div className="relative aspect-[16/11] w-full overflow-hidden bg-black/40">
+                  <div className="relative max-sm:aspect-[4/3] aspect-[16/11] w-full overflow-hidden bg-black/40">
                     <img
                       src={item.img}
                       alt={item.name}
@@ -758,7 +758,7 @@ function Home() {
                   <div className="max-sm:p-3 p-4 flex flex-col flex-1 justify-between max-sm:gap-2 gap-3">
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-2">
-                        <h3 className="font-serif text-lg md:text-xl font-bold text-white tracking-tight leading-tight">
+                        <h3 className="font-serif max-sm:text-[15px] max-sm:leading-snug text-lg md:text-xl font-bold text-white tracking-tight leading-tight">
                           {item.name}
                         </h3>
                         <div className="flex flex-col items-end">
@@ -778,7 +778,7 @@ function Home() {
                     <button
                       disabled={isAgotado}
                       onClick={() => !isAgotado && handleAddToCartWithExtras(item)}
-                      className={`w-full py-3 px-4 rounded-xl font-bold text-sm tracking-wide transition-all flex items-center justify-center gap-2 ${
+                      className={`w-full max-sm:py-2 py-3 max-sm:px-2 px-4 rounded-xl font-bold max-sm:text-xs text-sm tracking-wide transition-all flex items-center justify-center gap-2 ${
                         isAgotado
                           ? "bg-stone-800 text-stone-500 cursor-not-allowed border border-stone-700"
                           : "bg-gradient-to-r from-orange-500 via-orange-600 to-amber-700 hover:from-orange-400 hover:to-amber-500 text-white shadow-[0_4px_16px_rgba(234,88,12,0.35)] hover:shadow-[0_6px_24px_rgba(234,88,12,0.55)] active:scale-[0.98] cursor-pointer"
@@ -1064,7 +1064,7 @@ function Home() {
         href={`https://wa.me/${(config.whatsapp || "+525512345678").replace(/[^0-9]/g, "")}?text=Hola%2C%20quiero%20hacer%20un%20pedido`}
         target="_blank"
         rel="noopener noreferrer"
-        className={`fixed bottom-6 z-40 w-14 h-14 rounded-full bg-[#25D366] text-white shadow-[0_8px_30px_rgba(37,211,102,0.5)] flex items-center justify-center hover:scale-110 active:scale-95 transition-all ${
+        className={`fixed max-sm:bottom-4 bottom-6 z-40 max-sm:w-11 w-14 max-sm:h-11 h-14 rounded-full bg-[#25D366] text-white shadow-[0_8px_30px_rgba(37,211,102,0.5)] flex items-center justify-center hover:scale-110 active:scale-95 transition-all ${
           cartCount > 0 ? "right-24" : "right-6"
         }`}
         aria-label="Escríbenos por WhatsApp"
