@@ -534,7 +534,7 @@ function Home() {
         </div>
 
         {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2">
+        <div className="hidden flex-col items-center gap-2">
           <span className="text-[10px] uppercase tracking-[0.2em] text-manteca/60 font-medium">
             Desliza para ver el menú
           </span>
