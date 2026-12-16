@@ -214,3 +214,19 @@
   background-repeat: repeat;
   background-size: 256px;
 }
+
+/* Compacto tipo Instagram en teléfono: todo más chico, menos scroll.
+   La raíz en rem encoge textos, fotos y espacios a la vez; escritorio intacto. */
+@media (max-width: 767px) {
+  html {
+    font-size: 13px;
+  }
+  body {
+    line-height: 1.35;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
