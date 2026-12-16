@@ -168,17 +168,17 @@ const CSS =
   ".dsh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   "@container (max-width:639px){" +
   ".dsh-root{height:auto !important;padding:28px 0 36px;min-height:500px;overflow-y:visible}" +
-  ".dsh-canvas{position:relative;left:auto;top:auto;width:100%;height:auto;transform:none;display:flex;flex-direction:column;align-items:center;padding:8px 12px}" +
+  ".dsh-canvas{position:relative;left:auto;top:auto;width:100%;height:auto;transform:none;display:flex;flex-direction:column;align-items:center;padding:28px 12px 36px}" +
   ".dsh-arc{width:220%;height:auto;left:-60%;top:-40px}" +
   ".dsh-pager{display:none}" +
   ".dsh-plates{position:relative;left:auto;top:auto;width:190px;height:190px;margin-top:4px}" +
   ".dsh-orbit>img{width:100%;height:100%}" +
   ".dsh-mob-nav{display:flex;align-items:center;gap:14px;margin-top:14px}" +
-  ".dsh-head{position:relative;left:auto;top:auto;width:100%;height:auto;min-height:100px;margin-top:16px}" +
-  ".dsh-hd{text-align:center;transform:none;transform-origin:50% 0}" +
+  ".dsh-head{position:relative;left:auto;top:auto;width:100%;height:auto;min-height:0;margin-top:16px;display:grid}" +
+  ".dsh-hd{grid-area:1/1;position:relative;inset:auto;text-align:center;transform:none;transform-origin:50% 0}" +
   ".dsh-t1,.dsh-t2{white-space:normal;overflow-wrap:break-word}" +
-  ".dsh-acts{position:relative;left:auto;top:auto;margin-top:12px;flex-wrap:wrap;justify-content:center;gap:10px}" +
-  ".dsh-card{position:relative;left:auto;top:auto;width:100%;max-width:none;margin-top:24px;max-height:none;overflow-y:visible}" +
+  ".dsh-acts{position:relative;left:auto;top:auto;margin-top:18px;width:100%;flex-wrap:wrap;justify-content:center;gap:10px}" +
+  ".dsh-card{position:relative;left:auto;top:auto;width:100%;max-width:420px;margin-top:24px;max-height:none;overflow-y:visible}" +
   ".dsh-strip{display:none}" +
   "}" +
   "@media (prefers-reduced-motion:reduce){.dsh-track,.dsh-dot,.dsh-dot i,.dsh-th .dsh-btn,.dsh-th img,.dsh-like{transition:none}}"
@@ -374,7 +374,7 @@ export function DishOrbitCarousel({
     <section
       ref={rootRef}
       className={"dsh-root" + (className ? " " + className : "")}
-      style={{ height }}
+      style={{ height: isMobile ? "auto" : height }}
       role="region"
       aria-roledescription="carousel"
       aria-label="Especialidades del Patrón"
@@ -427,8 +427,8 @@ export function DishOrbitCarousel({
             <div key={i} ref={(el) => { heads.current[i] = el }} className="dsh-hd" aria-hidden={i !== index}>
               <p className="dsh-eye">{d.eyebrow ?? "#" + (i + 1) + " Platillo favorito"}</p>
               <h2 style={{ margin: 0, font: "inherit" }}>
-                <span className="dsh-t1" style={{ fontSize: fitSize(d.title.length, 54, titleW, 0.56) + "px" }}>{d.title}</span>
-                <span className="dsh-t2" style={{ fontSize: fitSize(d.subtitle.length, 58, subtitleW, 0.64) + "px" }}>{d.subtitle}</span>
+                <span className="dsh-t1" style={{ fontSize: fitSize(d.title.length, isMobile ? 40 : 54, titleW, 0.56) + "px" }}>{d.title}</span>
+                <span className="dsh-t2" style={{ fontSize: fitSize(d.subtitle.length, isMobile ? 44 : 58, subtitleW, 0.64) + "px" }}>{d.subtitle}</span>
               </h2>
             </div>
           ))}
