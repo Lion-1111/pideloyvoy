@@ -3,7 +3,7 @@ import { imageToDataUrl, usePortada, type PortadaConfig } from "@/lib/portada-st
 const marcarHero = (el: HTMLElement | null) => { el?.closest("section")?.classList.add("portada-hero"); };
 export function PortadaFondo({ fallback }: { fallback?: string }) {
   const { cfg } = usePortada();
-  const foto = cfg.foto || fallback || "";
+  const foto = cfg.foto || fallback || "/tacos 1.jpg";
   if (cfg.videoActivo && cfg.videoUrl) return h("video", { ref: marcarHero, className: "portada-foto absolute inset-0 h-full w-full object-cover", src: cfg.videoUrl, poster: foto || undefined, autoPlay: true, muted: true, loop: true, playsInline: true });
   if (!foto) return h("div", { ref: marcarHero, className: "portada-foto absolute inset-0 bg-neutral-900" });
   return h("img", { ref: marcarHero, className: "portada-foto absolute inset-0 h-full w-full object-cover", src: foto, alt: "", fetchPriority: "high" }); }
