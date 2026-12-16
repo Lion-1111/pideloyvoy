@@ -475,13 +475,7 @@ function Home() {
           >
             Menú
           </a>
-          <a
-            href="#contacto"
-            onClick={() => setMobileOpen(false)}
-            className="font-display text-4xl text-carb hover:text-terra transition-colors"
-          >
-            Visítanos
-          </a>
+          <a href="#recompensas" onClick={() => setMobileOpen(false)} className="font-display text-4xl text-carb hover:text-terra transition-colors">Recompensas</a> <a href="#contacto" onClick={() => setMobileOpen(false)} className="font-display text-4xl text-carb hover:text-terra transition-colors">Visítanos</a>
           <Link
             to="/login"
             onClick={() => setMobileOpen(false)}
