@@ -18,7 +18,7 @@ import {
 import { CartDrawer, type CartItem } from "../components/CartDrawer";
 import { OrderTrackingModal } from "../components/OrderTrackingModal";
 import { PortadaFondo, PortadaFrase, PortadaLogo, TemaToggle } from "../components/Portada";
-import { type Dish } from "../components/DishOrbitCarousel";import { TopDishes } from "../components/TopDishes"; import { RewardsSection } from "../components/RewardsSection";
+import { DishOrbitCarousel, type Dish } from "../components/DishOrbitCarousel"; import { RewardsSection } from "../components/RewardsSection";
 import { ItemExtrasModal } from "../components/ItemExtrasModal";
 
 export const Route = createFileRoute("/")({
@@ -564,7 +564,9 @@ function Home() {
       {(() => {
         const showcaseItems = menuItems.filter((item) => item.available);
         return (
-          <TopDishes
+          <DishOrbitCarousel
+            loop={false}
+            className="[--color-background:#262626] [--color-foreground:#f5f5f5] [--color-muted-foreground:#a3a3a3] [--color-primary:#e05a2b]"
             dishes={showcaseItems.map((item, idx): Dish => {
               const words = item.name.trim().split(/\s+/);
               const title = words.length > 1 ? words.slice(0, -1).join(" ") : item.category;

@@ -202,7 +202,7 @@ const INITIAL_MENU: AdminMenuItem[] = [
     price: 80,
     desc: "Orden de 3 tacos. Carne de res asada al carbón de mezquite en tortillas recién salidas del comal con guacamole artesanal.",
     ingredients: ["Res al carbón", "Guacamole artesanal", "Cilantro", "Cebolla", "Tortilla de maíz"],
-    img: "https://images.unsplash.com/photo-1613514785943-29006d4550fa?w=800&q=85&auto=format",
+    img: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=800&q=85&auto=format",
     available: true,
     extras: [
       { id: "term-bien-cocido", name: "Bien cocido", type: "term" },
@@ -292,9 +292,17 @@ export function getAdminMenuItems(restaurantId?: string): AdminMenuItem[] {
     }
     const parsed = JSON.parse(raw) as AdminMenuItem[];
     const withIngredients = parsed.map((item) => {
-      if (item.ingredients !== undefined) return item;
+      const fixedImg =
+        item.img === "https://images.unsplash.com/photo-1613514785943-29006d4550fa?w=800&q=85&auto=format"
+          ? "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=800&q=85&auto=format"
+          : item.img;
+      if (item.ingredients !== undefined) {
+        return fixedImg !== item.img ? { ...item, img: fixedImg } : item;
+      }
       const seed = INITIAL_MENU.find((m) => m.id === item.id);
-      return seed?.ingredients ? { ...item, ingredients: seed.ingredients } : item;
+      return seed?.ingredients
+        ? { ...item, img: fixedImg, ingredients: seed.ingredients }
+        : { ...item, img: fixedImg };
     });
 
     // Filtrar por restaurantId si se proporciona
