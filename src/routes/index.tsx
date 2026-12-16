@@ -18,7 +18,7 @@ import {
 import { CartDrawer, type CartItem } from "../components/CartDrawer";
 import { OrderTrackingModal } from "../components/OrderTrackingModal";
 import { HeroCarousel } from "../components/HeroCarousel";
-import { DishOrbitCarousel, type Dish } from "../components/DishOrbitCarousel";
+import { type Dish } from "../components/DishOrbitCarousel";import { TopDishes } from "../components/TopDishes"; import { RewardsSection } from "../components/RewardsSection";
 import { ItemExtrasModal } from "../components/ItemExtrasModal";
 
 export const Route = createFileRoute("/")({
@@ -387,7 +387,7 @@ function Home() {
             <div className="hidden md:flex items-center gap-8">
               {[
                 ["Menú", "#menu"],
-                ["Visítanos", "#contacto"],
+                ["Recompensas", "#recompensas"], ["Visítanos", "#contacto"],
               ].map(([label, href]) => (
                 <a
                   key={href}
@@ -497,7 +497,7 @@ function Home() {
       </div>
 
       {/* ── FULLSCREEN PREMIUM HERO ────────────────────────────────────────── */}
-      <section className="relative h-[100svh] w-full flex items-center justify-center overflow-hidden bg-carb">
+      <section className="relative h-[62svh] min-h-[430px] max-h-[560px] md:h-[68svh] md:max-h-[640px] w-full flex items-center justify-center overflow-hidden bg-carb">
         <HeroCarousel images={config.heroImages} />
         <div className="absolute inset-0 bg-carb/65 z-10" />
 
@@ -510,7 +510,7 @@ function Home() {
             <span className="w-8 md:w-12 h-[1px] bg-terra" />
           </div>
 
-          <h1 className="font-display text-[clamp(3rem,12vw,8.5rem)] leading-[0.88] text-manteca mb-6 md:mb-8">
+          <h1 className="font-display text-[clamp(2.2rem,9vw,5.5rem)] leading-[0.88] text-manteca mb-6 md:mb-8">
             TACOS
             <br />
             <span className="text-terra italic">EL PATRÓN</span>
@@ -570,7 +570,7 @@ function Home() {
       {(() => {
         const showcaseItems = menuItems.filter((item) => item.available);
         return (
-          <DishOrbitCarousel
+          <TopDishes
             dishes={showcaseItems.map((item, idx): Dish => {
               const words = item.name.trim().split(/\s+/);
               const title = words.length > 1 ? words.slice(0, -1).join(" ") : item.category;
@@ -803,7 +803,7 @@ function Home() {
       </section>
 
       {/* ── CONTACT & LOCATION SECTION ─────────────────────────────────────── */}
-      <section id="contacto" className="py-16 md:py-24 bg-carb relative grain-dark overflow-hidden">
+      <RewardsSection /> <section id="contacto" className="py-16 md:py-24 bg-carb relative grain-dark overflow-hidden">
         <div className="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
             <div className="reveal-left">
