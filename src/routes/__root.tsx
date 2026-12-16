@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
-import appCss from "../styles.css?url";
+import appCss from "../styles.css?url"; import { usePortada } from "../lib/portada-store";
 
 function NotFoundComponent() {
   return (
@@ -119,7 +119,7 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function RootComponent() {
+function RootComponent() { usePortada();
   const { queryClient } = Route.useRouteContext();
 
   return (
