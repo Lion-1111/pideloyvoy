@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { resolveTableInfo, type DeliveryInfo } from "../lib/orders-store";
-import { getAdminConfig } from "../lib/admin-store";
+import { getAdminConfig, type ExtraOption } from "../lib/admin-store";
 
 export type CartItem = {
   id: string;
@@ -8,6 +8,7 @@ export type CartItem = {
   price: number;
   img: string;
   qty: number;
+  selectedExtras?: { extraId: string; name: string; priceMod?: number }[];
 };
 
 type CartDrawerProps = {
@@ -15,9 +16,9 @@ type CartDrawerProps = {
   onClose: () => void;
   items: CartItem[];
   tableToken: string;
-  onAdd: (id: string) => void;
-  onRemove: (id: string) => void;
-  onDelete: (id: string) => void;
+  onAdd: (item: CartItem) => void;
+  onRemove: (item: CartItem) => void;
+  onDelete: (item: CartItem) => void;
   onCheckout: (
     notes: string,
     deliveryInfo?: DeliveryInfo,
@@ -49,7 +50,8 @@ export function CartDrawer({
   const [gpsLocation, setGpsLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [gpsLoading, setGpsLoading] = useState(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<"efectivo" | "transferencia">("efectivo");
+  const [deliveryZone, setDeliveryZone] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"efectivo" | "transferencia" | "tarjeta">("efectivo");
   const [cashChangeFor, setCashChangeFor] = useState("");
 
   const config = getAdminConfig();
@@ -57,7 +59,12 @@ export function CartDrawer({
   const count = items.reduce((s, i) => s + i.qty, 0);
   const table = resolveTableInfo(tableToken);
 
-  const deliveryFee = orderType === "domicilio" ? (config.deliveryFee ?? 25) : 0;
+  const zones = config.deliveryZones ?? [];
+  const selectedZone = zones.find((z) => z.name === deliveryZone);
+  const deliveryFee =
+    orderType === "domicilio"
+      ? (selectedZone?.fee ?? config.deliveryFee ?? 25)
+      : 0;
   const total = subtotal + deliveryFee;
 
   // Handle Share Location via GPS Geolocation
@@ -108,6 +115,7 @@ export function CartDrawer({
         gpsLocation: gpsLocation || undefined,
         paymentMethod,
         cashChangeFor: paymentMethod === "efectivo" ? cashChangeFor.trim() : undefined,
+        deliveryZone: deliveryZone || undefined,
       };
 
       onCheckout(notes, deliveryInfo, "domicilio");
@@ -150,11 +158,11 @@ export function CartDrawer({
                 </span>
               ) : orderType === "domicilio" ? (
                 <span className="bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                  <span>🛵</span> A Domicilio
+                  A Domicilio
                 </span>
               ) : (
                 <span className="bg-amber-600/30 text-amber-400 border border-amber-500/40 text-xs font-bold px-2.5 py-0.5 rounded-full">
-                  🥡 Para Llevar
+                  Para Llevar
                 </span>
               )}
             </div>
@@ -181,7 +189,7 @@ export function CartDrawer({
                 : "bg-[#1d130c] text-stone-400 hover:text-white border border-[#2b1b11]"
             }`}
           >
-            <span>🍽️</span> En Mesa (QR)
+            En Mesa (QR)
           </button>
           <button
             onClick={() => setOrderType("domicilio")}
@@ -191,7 +199,7 @@ export function CartDrawer({
                 : "bg-[#1d130c] text-stone-400 hover:text-white border border-[#2b1b11]"
             }`}
           >
-            <span>🛵</span> A Domicilio
+            A Domicilio
           </button>
           <button
             onClick={() => setOrderType("llevar")}
@@ -201,7 +209,7 @@ export function CartDrawer({
                 : "bg-[#1d130c] text-stone-400 hover:text-white border border-[#2b1b11]"
             }`}
           >
-            <span>🥡</span> Para Llevar
+            Para Llevar
           </button>
         </div>
 
@@ -224,10 +232,10 @@ export function CartDrawer({
                 <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">
                   Platillos seleccionados ({count})
                 </span>
-                {items.map((item) => (
+                {items.map((item, idx) => (
                   <div
-                    key={item.id}
-                    className="flex items-center gap-3.5 bg-[#1b120c] border border-[#2b1b12] rounded-2xl p-3"
+                    key={`${item.id}-${idx}`}
+                    className="flex items-start gap-3.5 bg-[#1b120c] border border-[#2b1b12] rounded-2xl p-3"
                   >
                     <img
                       src={item.img}
@@ -236,11 +244,16 @@ export function CartDrawer({
                     />
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-white text-sm leading-tight truncate">{item.name}</p>
+                      {item.selectedExtras && item.selectedExtras.length > 0 && (
+                        <p className="text-[10px] text-stone-400 mt-0.5 line-clamp-2">
+                          {item.selectedExtras.map((e) => e.name).join(", ")}
+                        </p>
+                      )}
                       <p className="text-orange-500 font-bold text-base mt-0.5">${item.price}</p>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button
-                        onClick={() => onRemove(item.id)}
+                        onClick={() => onRemove(item)}
                         className="w-7 h-7 rounded-full border border-[#3b271b] bg-[#22150e] text-stone-300 hover:border-orange-500 hover:text-orange-500 flex items-center justify-center transition-colors cursor-pointer"
                         title="Disminuir cantidad"
                       >
@@ -250,7 +263,7 @@ export function CartDrawer({
                       </button>
                       <span className="font-bold text-white text-sm w-5 text-center">{item.qty}</span>
                       <button
-                        onClick={() => onAdd(item.id)}
+                        onClick={() => onAdd(item)}
                         className="w-7 h-7 rounded-full bg-orange-600 text-white flex items-center justify-center hover:bg-orange-500 transition-colors cursor-pointer"
                         title="Aumentar cantidad"
                       >
@@ -259,7 +272,7 @@ export function CartDrawer({
                         </svg>
                       </button>
                       <button
-                        onClick={() => onDelete(item.id)}
+                        onClick={() => onDelete(item)}
                         className="w-7 h-7 rounded-full hover:bg-red-500/20 text-stone-500 hover:text-red-400 flex items-center justify-center ml-1 transition-colors cursor-pointer"
                         title="Eliminar platillo"
                       >
@@ -332,7 +345,6 @@ export function CartDrawer({
                       disabled={gpsLoading}
                       className="w-full py-2.5 px-4 rounded-xl border border-emerald-500/60 bg-emerald-500/10 text-emerald-400 font-bold text-xs hover:bg-emerald-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <span>📍</span>
                       {gpsLoading
                         ? "Detectando ubicación GPS..."
                         : gpsLocation
@@ -400,6 +412,27 @@ export function CartDrawer({
                       </div>
                     </div>
 
+                    {/* Zona de entrega */}
+                    {zones.length > 0 && (
+                      <div>
+                        <label className="text-xs font-bold text-stone-300 block mb-1">
+                          Zona de entrega
+                        </label>
+                        <select
+                          value={deliveryZone}
+                          onChange={(e) => setDeliveryZone(e.target.value)}
+                          className="w-full bg-[#120b07] border border-[#2e1d13] rounded-xl px-3.5 py-2 text-xs text-white outline-none focus:border-emerald-500 cursor-pointer"
+                        >
+                          <option value="">Selecciona tu zona...</option>
+                          {zones.map((z) => (
+                            <option key={z.name} value={z.name}>
+                              {z.name} {z.fee != null ? `· $${z.fee} envío` : ""}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
                     <div>
                       <label className="text-xs font-bold text-stone-300 block mb-1">
                         Entre calles (opcional)
@@ -432,7 +465,7 @@ export function CartDrawer({
                     <label className="text-xs font-bold text-stone-200 block">
                       Método de pago al recibir
                     </label>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-3 gap-2">
                       <button
                         type="button"
                         onClick={() => setPaymentMethod("efectivo")}
@@ -442,7 +475,7 @@ export function CartDrawer({
                             : "bg-[#120b07] border-[#2e1d13] text-stone-400 hover:text-white"
                         }`}
                       >
-                        💵 Efectivo
+                        Efectivo
                       </button>
                       <button
                         type="button"
@@ -453,7 +486,18 @@ export function CartDrawer({
                             : "bg-[#120b07] border-[#2e1d13] text-stone-400 hover:text-white"
                         }`}
                       >
-                        🏦 Transferencia
+                        Transferencia
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod("tarjeta")}
+                        className={`py-2 px-3 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                          paymentMethod === "tarjeta"
+                            ? "bg-emerald-600/20 border-emerald-500 text-emerald-400"
+                            : "bg-[#120b07] border-[#2e1d13] text-stone-400 hover:text-white"
+                        }`}
+                      >
+                        Tarjeta
                       </button>
                     </div>
 
@@ -498,6 +542,25 @@ export function CartDrawer({
                       placeholder="Para avisarte cuando esté empacado"
                       className="w-full bg-[#120b07] border border-[#2e1d13] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-amber-500"
                     />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-stone-300 block mb-1.5">Método de pago</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(["efectivo", "transferencia", "tarjeta"] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setPaymentMethod(m)}
+                          className={`py-2 px-2 rounded-xl text-[11px] font-bold transition-all border cursor-pointer capitalize ${
+                            paymentMethod === m
+                              ? "bg-amber-600/20 border-amber-500 text-amber-400"
+                              : "bg-[#120b07] border-[#2e1d13] text-stone-400 hover:text-white"
+                          }`}
+                        >
+                          {m}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
@@ -550,7 +613,6 @@ export function CartDrawer({
               }`}
             >
               <div className="flex items-center gap-2">
-                <span>{orderType === "domicilio" ? "🛵" : "🚀"}</span>
                 {orderType === "domicilio"
                   ? "Pedir a domicilio por WhatsApp"
                   : "Enviar pedido a cocina & WhatsApp"}

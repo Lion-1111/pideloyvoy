@@ -1,6 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
+import QRCode from "qrcode";
 import { compressImage } from "../lib/image-utils";
+import { useAuth } from "../hooks/use-auth";
+import {
+  type Order,
+  getOrders,
+  subscribeToOrders,
+  playKitchenChime,
+  acceptOrder,
+  cancelOrder,
+  assignDriver,
+  unassignDriver,
+} from "../lib/orders-store";
 import {
   type AdminMenuItem,
   type AdminTable,
@@ -19,14 +31,17 @@ import {
   saveAdminShift,
   generateRandomToken,
 } from "../lib/admin-store";
-import { getOrders } from "../lib/orders-store";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPanel,
 });
 
 function AdminPanel() {
-  const [activeTab, setActiveTab] = useState<"menu" | "mesas" | "turnos" | "staff" | "config">("menu");
+  const { user } = useAuth();
+  const restaurantId = user?.restaurantId ?? "rest-1";
+  const [activeTab, setActiveTab] = useState<
+    "pedidos" | "menu" | "mesas" | "turnos" | "staff" | "config"
+  >("pedidos");
 
   // Stores
   const [menuItems, setMenuItems] = useState<AdminMenuItem[]>([]);
@@ -35,14 +50,25 @@ function AdminPanel() {
   const [config, setConfig] = useState<RestaurantConfig>(getAdminConfig());
   const [shift, setShift] = useState<Shift>(getAdminShift());
 
+  // Live orders (pedidos tab)
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [rejectTarget, setRejectTarget] = useState<Order | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+
   // Modals
   const [itemModalOpen, setItemModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<AdminMenuItem | null>(null);
   const [tableModalOpen, setTableModalOpen] = useState(false);
   const [staffModalOpen, setStaffModalOpen] = useState(false);
   const [qrModalTable, setQrModalTable] = useState<AdminTable | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState("");
   const [imgUploading, setImgUploading] = useState(false);
+  const [logoUploading, setLogoUploading] = useState(false);
+  const [heroUploading, setHeroUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const heroInputRef = useRef<HTMLInputElement>(null);
 
   // Form states
   const [dishForm, setDishForm] = useState({
@@ -50,6 +76,7 @@ function AdminPanel() {
     price: "",
     category: "Burritos" as AdminMenuItem["category"],
     desc: "",
+    ingredientsText: "",
     img: "",
     badge: "",
   });
@@ -66,14 +93,38 @@ function AdminPanel() {
     assignedZone: "Interior",
   });
 
-  // Load initial data
+  // Load initial data (filtrado por restaurante del usuario)
   useEffect(() => {
-    setMenuItems(getAdminMenuItems());
-    setTables(getAdminTables());
-    setStaff(getAdminStaff());
-    setConfig(getAdminConfig());
-    setShift(getAdminShift());
-  }, []);
+    setMenuItems(getAdminMenuItems(restaurantId));
+    setTables(getAdminTables(restaurantId));
+    setStaff(getAdminStaff(restaurantId));
+    setConfig(getAdminConfig(restaurantId));
+    setShift(getAdminShift(restaurantId));
+    setOrders(getOrders(restaurantId));
+  }, [restaurantId]);
+
+  // Live orders subscription + kitchen chime on new orders
+  useEffect(() => {
+    const unsubscribe = subscribeToOrders((newOrders, notifyKitchen) => {
+      setOrders(newOrders.filter((o) => o.restaurantId === restaurantId));
+      if (notifyKitchen && soundEnabled) {
+        playKitchenChime();
+      }
+    });
+    return unsubscribe;
+  }, [restaurantId, soundEnabled]);
+
+  // Generate real QR code when opening the QR modal
+  useEffect(() => {
+    if (!qrModalTable || typeof window === "undefined") {
+      setQrDataUrl("");
+      return;
+    }
+    const url = `${window.location.origin}/?t=${qrModalTable.token}`;
+    QRCode.toDataURL(url, { width: 256, margin: 1 })
+      .then(setQrDataUrl)
+      .catch(() => setQrDataUrl(""));
+  }, [qrModalTable]);
 
   // ── MENU CRUD ──────────────────────────────────────────────────────────────
   const handleToggleAvailability = (id: string) => {
@@ -81,7 +132,7 @@ function AdminPanel() {
       item.id === id ? { ...item, available: !item.available } : item
     );
     setMenuItems(updated);
-    saveAdminMenuItems(updated);
+    saveAdminMenuItems(updated, restaurantId);
   };
 
   const handleOpenEditItem = (item: AdminMenuItem) => {
@@ -91,6 +142,7 @@ function AdminPanel() {
       price: String(item.price),
       category: item.category,
       desc: item.desc,
+      ingredientsText: (item.ingredients ?? []).join(", "),
       img: item.img,
       badge: item.badge || "",
     });
@@ -104,6 +156,7 @@ function AdminPanel() {
       price: "",
       category: "Burritos",
       desc: "",
+      ingredientsText: "",
       img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&q=85&auto=format",
       badge: "",
     });
@@ -113,6 +166,11 @@ function AdminPanel() {
   const handleSaveDish = (e: React.FormEvent) => {
     e.preventDefault();
     if (!dishForm.name || !dishForm.price) return;
+
+    const parsedIngredients = dishForm.ingredientsText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
 
     let updated: AdminMenuItem[];
     if (editingItem) {
@@ -124,6 +182,7 @@ function AdminPanel() {
               price: Number(dishForm.price),
               category: dishForm.category,
               desc: dishForm.desc,
+              ingredients: parsedIngredients.length > 0 ? parsedIngredients : undefined,
               img: dishForm.img || "/burrito 1.jpg",
               badge: dishForm.badge || undefined,
             }
@@ -132,10 +191,12 @@ function AdminPanel() {
     } else {
       const newItem: AdminMenuItem = {
         id: "dish-" + Date.now(),
+        restaurantId,
         name: dishForm.name,
         price: Number(dishForm.price),
         category: dishForm.category,
         desc: dishForm.desc,
+        ingredients: parsedIngredients.length > 0 ? parsedIngredients : undefined,
         img: dishForm.img || "/burrito 1.jpg",
         available: true,
         badge: dishForm.badge || undefined,
@@ -144,7 +205,7 @@ function AdminPanel() {
     }
 
     setMenuItems(updated);
-    saveAdminMenuItems(updated);
+    saveAdminMenuItems(updated, restaurantId);
     setItemModalOpen(false);
   };
 
@@ -152,7 +213,7 @@ function AdminPanel() {
     if (confirm("¿Estás seguro de eliminar este platillo del menú?")) {
       const updated = menuItems.filter((item) => item.id !== id);
       setMenuItems(updated);
-      saveAdminMenuItems(updated);
+      saveAdminMenuItems(updated, restaurantId);
     }
   };
 
@@ -161,7 +222,7 @@ function AdminPanel() {
     const newToken = generateRandomToken();
     const updated = tables.map((t) => (t.id === tableId ? { ...t, token: newToken } : t));
     setTables(updated);
-    saveAdminTables(updated);
+    saveAdminTables(updated, restaurantId);
     alert(`Token regenerado con éxito. El QR anterior ha quedado desactivado. Nuevo token: ${newToken}`);
   };
 
@@ -171,6 +232,7 @@ function AdminPanel() {
 
     const newTbl: AdminTable = {
       id: "tbl-" + Date.now(),
+      restaurantId,
       number: tableForm.number,
       name: tableForm.name || `Mesa ${tableForm.number}`,
       zone: tableForm.zone,
@@ -180,15 +242,43 @@ function AdminPanel() {
 
     const updated = [...tables, newTbl];
     setTables(updated);
-    saveAdminTables(updated);
+    saveAdminTables(updated, restaurantId);
     setTableModalOpen(false);
     setTableForm({ number: "", name: "", zone: "Interior" });
   };
 
+  // ── LIVE ORDERS (PEDIDOS) ────────────────────────────────────────────────
+  const activeOrders = orders.filter((o) => o.status !== "entregado" && o.status !== "cancelado");
+  const drivers = staff.filter((s) => s.role === "Repartidor" && s.active);
+
+  const handleAcceptOrder = (orderId: string, eta: number) => {
+    acceptOrder(orderId, eta);
+    setOrders(getOrders(restaurantId));
+  };
+
+  const handleRejectOrder = () => {
+    if (!rejectTarget) return;
+    const reason = rejectReason.trim() || "Sin motivo especificado";
+    cancelOrder(rejectTarget.id, reason, user?.name || "Admin");
+    setRejectTarget(null);
+    setRejectReason("");
+    setOrders(getOrders(restaurantId));
+  };
+
+  const handleAssignDriver = (orderId: string, driverId: string) => {
+    if (!driverId) {
+      unassignDriver(orderId);
+    } else {
+      const driver = drivers.find((d) => d.id === driverId);
+      if (driver) assignDriver(orderId, driver.id, driver.name);
+    }
+    setOrders(getOrders(restaurantId));
+  };
+
   // ── SHIFT & METRICS ────────────────────────────────────────────────────────
-  const orders = getOrders();
-  const activeOrdersCount = orders.filter((o) => o.status !== "entregado").length;
-  const shiftTotalSales = orders.reduce((s, o) => s + o.total, 0);
+  const shiftOrders = getOrders(restaurantId).filter((o) => o.status !== "cancelado");
+  const activeOrdersCount = shiftOrders.filter((o) => o.status !== "entregado").length;
+  const shiftTotalSales = shiftOrders.reduce((s, o) => s + o.total, 0);
 
   const handleToggleShift = () => {
     if (shift.isOpen) {
@@ -208,6 +298,7 @@ function AdminPanel() {
     } else {
       const updated: Shift = {
         id: "shf-" + Date.now(),
+        restaurantId,
         name: "Turno de Servicio",
         openedAt: new Date().toISOString(),
         openedBy: "Admin / Dueño",
@@ -225,6 +316,7 @@ function AdminPanel() {
 
     const newMember: StaffMember = {
       id: "stf-" + Date.now(),
+      restaurantId,
       name: staffForm.name,
       role: staffForm.role,
       active: true,
@@ -233,7 +325,7 @@ function AdminPanel() {
 
     const updated = [...staff, newMember];
     setStaff(updated);
-    saveAdminStaff(updated);
+    saveAdminStaff(updated, restaurantId);
     setStaffModalOpen(false);
     setStaffForm({ name: "", role: "Mesero", assignedZone: "Interior" });
   };
@@ -241,7 +333,7 @@ function AdminPanel() {
   const handleToggleStaff = (id: string) => {
     const updated = staff.map((s) => (s.id === id ? { ...s, active: !s.active } : s));
     setStaff(updated);
-    saveAdminStaff(updated);
+    saveAdminStaff(updated, restaurantId);
   };
 
   // ── CONFIG ─────────────────────────────────────────────────────────────────
@@ -267,6 +359,69 @@ function AdminPanel() {
     }
   };
 
+  // ── LOGO & HERO IMAGE UPLOADS ─────────────────────────────────────────────
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setLogoUploading(true);
+    try {
+      const compressed = await compressImage(file);
+      setConfig((c) => ({ ...c, logo: compressed }));
+    } catch {
+      alert("Error al procesar el logo. Intenta con otra imagen.");
+    } finally {
+      setLogoUploading(false);
+      if (logoInputRef.current) logoInputRef.current.value = "";
+    }
+  };
+
+  const handleHeroUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setHeroUploading(true);
+    try {
+      const compressed = await compressImage(file);
+      setConfig((c) => ({
+        ...c,
+        heroImages: [...(c.heroImages ?? []), compressed].slice(0, 6),
+      }));
+    } catch {
+      alert("Error al procesar la imagen. Intenta con otra foto.");
+    } finally {
+      setHeroUploading(false);
+      if (heroInputRef.current) heroInputRef.current.value = "";
+    }
+  };
+
+  const handleRemoveHero = (idx: number) => {
+    setConfig((c) => ({
+      ...c,
+      heroImages: (c.heroImages ?? []).filter((_, i) => i !== idx),
+    }));
+  };
+
+  const handleZoneChange = (idx: number, field: "name" | "fee", value: string) => {
+    setConfig((c) => {
+      const zones = [...(c.deliveryZones ?? [])];
+      zones[idx] = { ...zones[idx], [field]: field === "fee" ? Number(value) : value };
+      return { ...c, deliveryZones: zones };
+    });
+  };
+
+  const handleAddZone = () => {
+    setConfig((c) => ({
+      ...c,
+      deliveryZones: [...(c.deliveryZones ?? []), { name: "", fee: 0 }],
+    }));
+  };
+
+  const handleRemoveZone = (idx: number) => {
+    setConfig((c) => ({
+      ...c,
+      deliveryZones: (c.deliveryZones ?? []).filter((_, i) => i !== idx),
+    }));
+  };
+
   return (
     <div className="min-h-screen bg-[#0d0906] text-white font-sans flex flex-col md:flex-row">
       {/* ── SIDEBAR ───────────────────────────────────────────────────────── */}
@@ -274,9 +429,6 @@ function AdminPanel() {
         <div>
           {/* Brand */}
           <div className="flex items-center gap-3 mb-8 px-2">
-            <div className="w-10 h-10 rounded-2xl bg-orange-600 text-white flex items-center justify-center font-bold text-xl shadow-lg">
-              🌮
-            </div>
             <div>
               <h1 className="font-serif font-black text-lg text-white leading-tight">
                 {config.name}
@@ -290,11 +442,12 @@ function AdminPanel() {
           {/* Navigation Links */}
           <nav className="space-y-1.5">
             {[
-              { id: "menu", label: "Platillos & Menú", icon: "🍔", badge: menuItems.length },
-              { id: "mesas", label: "Mesas & Códigos QR", icon: "🪑", badge: tables.length },
-              { id: "turnos", label: "Turnos & Reportes", icon: "⏱️", badge: shift.isOpen ? "Abierto" : "Cerrado" },
-              { id: "staff", label: "Personal & Roles", icon: "👥", badge: staff.length },
-              { id: "config", label: "Configuración", icon: "⚙️" },
+              { id: "pedidos", label: "Pedidos en Vivo", badge: activeOrders.length },
+              { id: "menu", label: "Platillos & Menú", badge: menuItems.length },
+              { id: "mesas", label: "Mesas & Códigos QR", badge: tables.length },
+              { id: "turnos", label: "Turnos & Reportes", badge: shift.isOpen ? "Abierto" : "Cerrado" },
+              { id: "staff", label: "Personal & Roles", badge: staff.length },
+              { id: "config", label: "Configuración" },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -306,7 +459,6 @@ function AdminPanel() {
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-base">{tab.icon}</span>
                   <span>{tab.label}</span>
                 </div>
                 {tab.badge !== undefined && (
@@ -350,6 +502,181 @@ function AdminPanel() {
 
       {/* ── MAIN CONTENT AREA ────────────────────────────────────────────── */}
       <main className="flex-1 p-6 md:p-10 overflow-y-auto">
+        {/* ══════════════════════════════════════════════════════════════════
+             TAB 0: PEDIDOS EN VIVO (aceptar / rechazar / ETA / asignar repartidor)
+        ══════════════════════════════════════════════════════════════════ */}
+        {activeTab === "pedidos" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="font-serif text-3xl font-black text-white">Pedidos en Vivo</h2>
+                <p className="text-xs md:text-sm text-stone-400 mt-1">
+                  Acepta o rechaza pedidos nuevos, define el tiempo estimado y asigna repartidor para domicilios.
+                </p>
+              </div>
+              <button
+                onClick={() => setSoundEnabled(!soundEnabled)}
+                className={`px-4 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                  soundEnabled
+                    ? "bg-stone-800/80 border-stone-700 text-stone-200"
+                    : "bg-red-500/20 border-red-500/40 text-red-300"
+                }`}
+              >
+                {soundEnabled ? "🔔 Aviso sonoro activo" : "🔕 Aviso silenciado"}
+              </button>
+            </div>
+
+            {activeOrders.length === 0 ? (
+              <div className="bg-[#170f0a] border border-[#271911] rounded-3xl p-12 text-center">
+                <span className="text-5xl block mb-3">📭</span>
+                <p className="font-serif text-xl text-white font-bold">Sin pedidos activos</p>
+                <p className="text-xs text-stone-400 mt-1">
+                  Cuando un cliente ordene desde el menú o un QR, aparecerá aquí en tiempo real.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                {activeOrders.map((ord) => {
+                  const isNew = ord.status === "recibido";
+                  const statusPill: Record<string, { label: string; cls: string }> = {
+                    recibido: { label: "Nuevo", cls: "bg-amber-500/20 text-amber-400 border-amber-500/40" },
+                    en_preparacion: { label: "Preparando", cls: "bg-blue-500/20 text-blue-400 border-blue-500/40" },
+                    listo: { label: "Listo", cls: "bg-emerald-500/20 text-emerald-400 border-emerald-500/40" },
+                    en_camino: { label: "En camino", cls: "bg-purple-500/20 text-purple-400 border-purple-500/40" },
+                  };
+                  const pill = statusPill[ord.status] ?? statusPill.recibido;
+
+                  return (
+                    <div
+                      key={ord.id}
+                      className={`bg-[#170f0a] border rounded-3xl p-5 flex flex-col gap-3 shadow-xl ${
+                        isNew ? "border-amber-500/50" : "border-[#271911]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="font-serif text-xl font-black text-white">
+                            #{ord.orderNumber}
+                          </span>
+                          <span className="text-[11px] text-stone-400 block">
+                            {ord.tableName} · {new Date(ord.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          </span>
+                        </div>
+                        <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${pill.cls}`}>
+                          {pill.label}
+                        </span>
+                      </div>
+
+                      {/* Items */}
+                      <div className="bg-[#120b07] border border-[#23150d] rounded-2xl p-3 space-y-1">
+                        {ord.items.map((it, i) => (
+                          <div key={i} className="flex justify-between text-xs">
+                            <span className="text-stone-300">{it.qty}× {it.name}</span>
+                            <span className="text-stone-500">${it.price * it.qty}</span>
+                          </div>
+                        ))}
+                        <div className="flex justify-between text-xs font-bold pt-1.5 border-t border-[#2d1e15]">
+                          <span className="text-stone-400">Total</span>
+                          <span className="text-orange-500">${ord.total}</span>
+                        </div>
+                      </div>
+
+                      {/* Delivery info */}
+                      {ord.type === "domicilio" && ord.deliveryInfo && (
+                        <div className="text-[11px] text-stone-400 space-y-0.5 bg-emerald-900/10 border border-emerald-500/20 rounded-xl p-2.5">
+                          <p className="text-emerald-400 font-bold">🛵 Domicilio</p>
+                          <p>{ord.deliveryInfo.customerName} · {ord.deliveryInfo.phone}</p>
+                          {ord.deliveryInfo.calle && (
+                            <p>📍 {ord.deliveryInfo.calle} #{ord.deliveryInfo.numero}{ord.deliveryInfo.colonia ? `, ${ord.deliveryInfo.colonia}` : ""}</p>
+                          )}
+                          {ord.deliveryInfo.deliveryZone && <p>Zona: {ord.deliveryInfo.deliveryZone}</p>}
+                          <p>
+                            💵 {ord.deliveryInfo.paymentMethod === "efectivo" ? "Efectivo" : ord.deliveryInfo.paymentMethod === "tarjeta" ? "Tarjeta" : "Transferencia"}
+                            {ord.deliveryInfo.cashChangeFor ? ` · cambio de ${ord.deliveryInfo.cashChangeFor}` : ""}
+                          </p>
+                        </div>
+                      )}
+
+                      {ord.customerNotes && (
+                        <p className="text-[11px] text-amber-300/90 italic bg-amber-500/5 border border-amber-500/20 rounded-xl p-2">
+                          📝 {ord.customerNotes}
+                        </p>
+                      )}
+
+                      {/* ETA */}
+                      {ord.etaMinutes && (
+                        <p className="text-[11px] text-stone-400">
+                          ⏱️ Tiempo estimado: <strong className="text-white">{ord.etaMinutes} min</strong>
+                        </p>
+                      )}
+
+                      {/* Driver assignment (solo domicilios) */}
+                      {ord.type === "domicilio" && ord.status !== "cancelado" && (
+                        <div>
+                          <label className="text-[10px] font-bold text-stone-500 uppercase tracking-wider block mb-1">
+                            Repartidor
+                          </label>
+                          <select
+                            value={ord.driverId ?? ""}
+                            onChange={(e) => handleAssignDriver(ord.id, e.target.value)}
+                            className="w-full bg-[#120b07] border border-[#2d1e15] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-orange-500 cursor-pointer"
+                          >
+                            <option value="">Sin asignar</option>
+                            {drivers.map((d) => (
+                              <option key={d.id} value={d.id}>{d.name}</option>
+                            ))}
+                          </select>
+                          {ord.driverName && (
+                            <p className="text-[10px] text-emerald-400 mt-1">Asignado: {ord.driverName}</p>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Actions */}
+                      <div className="flex gap-2 mt-auto pt-1">
+                        {isNew && (
+                          <>
+                            {[15, 25, 40].map((eta) => (
+                              <button
+                                key={eta}
+                                onClick={() => handleAcceptOrder(ord.id, eta)}
+                                className="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition-all cursor-pointer"
+                                title={`Aceptar con ${eta} min de espera`}
+                              >
+                                ✓ {eta} min
+                              </button>
+                            ))}
+                            <button
+                              onClick={() => { setRejectTarget(ord); setRejectReason(""); }}
+                              className="px-3 py-2 rounded-xl bg-red-600/20 border border-red-500/40 text-red-400 text-[11px] font-bold hover:bg-red-600/30 transition-all cursor-pointer"
+                            >
+                              Rechazar
+                            </button>
+                          </>
+                        )}
+                        {!isNew && ord.status !== "en_camino" && ord.status !== "entregado" && (
+                          <button
+                            onClick={() => {
+                              const reason = prompt("Motivo de cancelación:", "Pedido cancelado por el restaurante");
+                              if (reason !== null) {
+                                cancelOrder(ord.id, reason || "Sin motivo", user?.name || "Admin");
+                                setOrders(getOrders(restaurantId));
+                              }
+                            }}
+                            className="w-full py-2 rounded-xl bg-red-600/10 border border-red-500/30 text-red-400 text-[11px] font-bold hover:bg-red-600/20 transition-all cursor-pointer"
+                          >
+                            Cancelar pedido
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* ══════════════════════════════════════════════════════════════════
              TAB 1: MENU & DISHES (CRUD + AGOTADO HOY)
         ══════════════════════════════════════════════════════════════════ */}
@@ -443,7 +770,7 @@ function AdminPanel() {
                         className="px-2 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold transition-all cursor-pointer"
                         title="Eliminar platillo"
                       >
-                        🗑️
+                        Eliminar
                       </button>
                     </div>
                   </div>
@@ -483,9 +810,6 @@ function AdminPanel() {
                   <div>
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-2">
-                        <span className="w-10 h-10 rounded-2xl bg-orange-600/20 text-orange-500 flex items-center justify-center font-black text-lg">
-                          🪑
-                        </span>
                         <div>
                           <h3 className="font-serif font-black text-xl text-white leading-tight">
                             {tbl.name}
@@ -615,7 +939,7 @@ function AdminPanel() {
                   Comandas Totales
                 </span>
                 <span className="font-serif text-3xl font-black text-white">
-                  {orders.length}
+                  {shiftOrders.length}
                 </span>
                 <span className="text-[11px] text-stone-500 block mt-2">
                   Pedidos registrados en sistema
@@ -640,7 +964,7 @@ function AdminPanel() {
                 </span>
                 {(() => {
                   const itemCounts: Record<string, { name: string; count: number }> = {};
-                  orders.forEach((o) =>
+                  shiftOrders.forEach((o) =>
                     o.items.forEach((i) => {
                       if (!itemCounts[i.id]) itemCounts[i.id] = { name: i.name, count: 0 };
                       itemCounts[i.id].count += i.qty;
@@ -808,7 +1132,7 @@ function AdminPanel() {
 
               {/* Delivery Config */}
               <div className="border-t border-[#26170f] pt-4">
-                <p className="text-xs font-bold text-orange-400 uppercase tracking-wider mb-3">🛵 Configuración de Domicilio</p>
+                <p className="text-xs font-bold text-orange-400 uppercase tracking-wider mb-3">Configuración de Domicilio</p>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-bold text-stone-300 block mb-1.5">
@@ -833,6 +1157,229 @@ function AdminPanel() {
                       onChange={(e) => setConfig({ ...config, minDeliveryOrder: Number(e.target.value) })}
                       className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-orange-500"
                     />
+                  </div>
+                </div>
+              </div>
+
+              {/* Location & Contact */}
+              <div className="border-t border-[#26170f] pt-4">
+                <p className="text-xs font-bold text-orange-400 uppercase tracking-wider mb-3">Ubicación y Contacto</p>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold text-stone-300 block mb-1.5">
+                      Dirección
+                    </label>
+                    <input
+                      type="text"
+                      value={config.address || ""}
+                      onChange={(e) => setConfig({ ...config, address: e.target.value })}
+                      placeholder="Av. Revolución 847, Col. San Ángel"
+                      className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-stone-300 block mb-1.5">
+                      Ciudad
+                    </label>
+                    <input
+                      type="text"
+                      value={config.city || ""}
+                      onChange={(e) => setConfig({ ...config, city: e.target.value })}
+                      placeholder="Ciudad de México, CDMX 01000"
+                      className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-stone-300 block mb-1.5">
+                      Teléfono
+                    </label>
+                    <input
+                      type="text"
+                      value={config.phone || ""}
+                      onChange={(e) => setConfig({ ...config, phone: e.target.value })}
+                      placeholder="+52 55 1234 5678"
+                      className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Social Media */}
+              <div className="border-t border-[#26170f] pt-4">
+                <p className="text-xs font-bold text-orange-400 uppercase tracking-wider mb-3">Redes Sociales</p>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold text-stone-300 block mb-1.5">
+                      Facebook URL
+                    </label>
+                    <input
+                      type="url"
+                      value={config.facebook || ""}
+                      onChange={(e) => setConfig({ ...config, facebook: e.target.value })}
+                      placeholder="https://facebook.com/tu-restaurante"
+                      className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-stone-300 block mb-1.5">
+                      Instagram URL
+                    </label>
+                    <input
+                      type="url"
+                      value={config.instagram || ""}
+                      onChange={(e) => setConfig({ ...config, instagram: e.target.value })}
+                      placeholder="https://instagram.com/tu-restaurante"
+                      className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-stone-300 block mb-1.5">
+                      TikTok URL
+                    </label>
+                    <input
+                      type="url"
+                      value={config.tiktok || ""}
+                      onChange={(e) => setConfig({ ...config, tiktok: e.target.value })}
+                      placeholder="https://tiktok.com/@tu-restaurante"
+                      className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-orange-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Delivery Zones */}
+              <div className="border-t border-[#26170f] pt-4">
+                <div className="flex items-center justify-between mb-3">
+                  <p className="text-xs font-bold text-orange-400 uppercase tracking-wider">
+                    Zonas de Reparto
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleAddZone}
+                    className="text-[11px] font-bold text-orange-400 hover:text-orange-300 cursor-pointer"
+                  >
+                    + Agregar zona
+                  </button>
+                </div>
+                <div className="space-y-2">
+                  {(config.deliveryZones ?? []).map((zone, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={zone.name}
+                        onChange={(e) => handleZoneChange(idx, "name", e.target.value)}
+                        placeholder="Nombre de la zona"
+                        className="flex-1 bg-[#120b07] border border-[#26170f] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-orange-500"
+                      />
+                      <input
+                        type="number"
+                        min={0}
+                        value={zone.fee ?? ""}
+                        onChange={(e) => handleZoneChange(idx, "fee", e.target.value)}
+                        placeholder="Envío $"
+                        className="w-24 bg-[#120b07] border border-[#26170f] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-orange-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveZone(idx)}
+                        className="w-8 h-8 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs cursor-pointer"
+                        title="Quitar zona"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                  {(config.deliveryZones ?? []).length === 0 && (
+                    <p className="text-[11px] text-stone-500">
+                      Sin zonas definidas. Si la zona tiene envío propio, el cliente elegirá su zona al pedir a domicilio.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Logo & Hero Images */}
+              <div className="border-t border-[#26170f] pt-4">
+                <p className="text-xs font-bold text-orange-400 uppercase tracking-wider mb-3">Imagenes</p>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold text-stone-300 block mb-1.5">
+                      Logo del Restaurante
+                    </label>
+                    <div className="flex items-center gap-3">
+                      {config.logo && (
+                        <img
+                          src={config.logo}
+                          alt="Logo"
+                          className="w-14 h-14 rounded-full object-cover border border-[#352115]"
+                          onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                        />
+                      )}
+                      <div className="flex flex-col gap-1.5 flex-1">
+                        <input
+                          type="url"
+                          value={config.logo?.startsWith("data:") ? "" : config.logo || ""}
+                          onChange={(e) => setConfig({ ...config, logo: e.target.value })}
+                          placeholder="https://... o sube una imagen"
+                          className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-orange-500"
+                        />
+                        <input
+                          ref={logoInputRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={handleLogoUpload}
+                          className="hidden"
+                        />
+                        <button
+                          type="button"
+                          disabled={logoUploading}
+                          onClick={() => logoInputRef.current?.click()}
+                          className="px-3 py-1.5 rounded-lg bg-[#22160e] hover:bg-[#2f1f14] border border-[#352115] text-stone-300 hover:text-white text-[11px] font-semibold transition-all cursor-pointer w-fit disabled:opacity-50"
+                        >
+                          {logoUploading ? "⏳ Subiendo..." : "📷 Subir logo desde dispositivo"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-stone-300 block mb-1.5">
+                      Fotos del Hero <span className="text-stone-500 font-normal">(se muestran en carrusel, máx. 6)</span>
+                    </label>
+                    <div className="flex flex-wrap gap-2 mb-2">
+                      {(config.heroImages ?? []).map((src, i) => (
+                        <div key={i} className="relative w-20 h-14 rounded-lg overflow-hidden border border-[#352115] group">
+                          <img src={src} alt={`Hero ${i + 1}`} className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveHero(i)}
+                            className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] leading-none cursor-pointer hover:bg-red-600"
+                            title="Quitar"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <input
+                      ref={heroInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleHeroUpload}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={heroUploading || (config.heroImages?.length ?? 0) >= 6}
+                      onClick={() => heroInputRef.current?.click()}
+                      className="px-3 py-1.5 rounded-lg bg-[#22160e] hover:bg-[#2f1f14] border border-[#352115] text-stone-300 hover:text-white text-[11px] font-semibold transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      {heroUploading ? "⏳ Subiendo..." : "+ Agregar foto al hero"}
+                    </button>
+                    {(config.heroImages?.length ?? 0) === 0 && (
+                      <p className="text-[10px] text-stone-500 mt-1.5">
+                        Si no subes fotos, se usan las imágenes por defecto del sitio.
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -907,13 +1454,26 @@ function AdminPanel() {
               </div>
 
               <div>
-                <label className="font-bold text-stone-300 block mb-1">Descripción / Ingredientes</label>
+                <label className="font-bold text-stone-300 block mb-1">Descripción</label>
                 <textarea
-                  rows={3}
+                  rows={2}
                   value={dishForm.desc}
                   onChange={(e) => setDishForm({ ...dishForm, desc: e.target.value })}
                   placeholder="Tortilla de harina recién hecha, frijoles refritos..."
                   className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-orange-500 resize-none"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-stone-300 block mb-1">
+                  Ingredientes <span className="text-stone-500 font-normal">(separados por coma)</span>
+                </label>
+                <input
+                  type="text"
+                  value={dishForm.ingredientsText}
+                  onChange={(e) => setDishForm({ ...dishForm, ingredientsText: e.target.value })}
+                  placeholder="Carne asada, Queso Oaxaca, Aguacate, Pico de gallo"
+                  className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-orange-500"
                 />
               </div>
 
@@ -1081,43 +1641,17 @@ function AdminPanel() {
               Zona {qrModalTable.zone} · Token: <span className="font-mono text-orange-400">{qrModalTable.token}</span>
             </p>
 
-            {/* QR Card Graphic */}
+            {/* QR Code real */}
             <div className="bg-white p-6 rounded-2xl mx-auto shadow-inner inline-block">
-              {/* SVG QR Code Simulation */}
-              <svg className="w-48 h-48 mx-auto" viewBox="0 0 100 100" fill="black">
-                {/* QR corner squares */}
-                <rect x="5" y="5" width="28" height="28" rx="4" fill="black" />
-                <rect x="9" y="9" width="20" height="20" rx="2" fill="white" />
-                <rect x="13" y="13" width="12" height="12" rx="1" fill="#ea580c" />
-
-                <rect x="67" y="5" width="28" height="28" rx="4" fill="black" />
-                <rect x="71" y="9" width="20" height="20" rx="2" fill="white" />
-                <rect x="75" y="13" width="12" height="12" rx="1" fill="#ea580c" />
-
-                <rect x="5" y="67" width="28" height="28" rx="4" fill="black" />
-                <rect x="9" y="71" width="20" height="20" rx="2" fill="white" />
-                <rect x="13" y="75" width="12" height="12" rx="1" fill="#ea580c" />
-
-                {/* Pattern dots */}
-                <rect x="38" y="8" width="8" height="8" rx="1" fill="black" />
-                <rect x="50" y="8" width="10" height="8" rx="1" fill="black" />
-                <rect x="38" y="20" width="12" height="8" rx="1" fill="black" />
-                <rect x="54" y="20" width="8" height="8" rx="1" fill="black" />
-                <rect x="8" y="38" width="8" height="8" rx="1" fill="black" />
-                <rect x="20" y="38" width="8" height="12" rx="1" fill="black" />
-                <rect x="36" y="36" width="28" height="28" rx="6" fill="#ea580c" />
-                <text x="50" y="54" fill="white" fontSize="16" textAnchor="middle" fontWeight="bold">🌮</text>
-                <rect x="72" y="38" width="10" height="8" rx="1" fill="black" />
-                <rect x="86" y="38" width="8" height="12" rx="1" fill="black" />
-                <rect x="38" y="72" width="10" height="8" rx="1" fill="black" />
-                <rect x="52" y="72" width="8" height="8" rx="1" fill="black" />
-                <rect x="38" y="84" width="8" height="8" rx="1" fill="black" />
-                <rect x="50" y="84" width="12" height="8" rx="1" fill="black" />
-                <rect x="72" y="72" width="8" height="18" rx="1" fill="black" />
-                <rect x="84" y="82" width="8" height="8" rx="1" fill="black" />
-              </svg>
+              {qrDataUrl ? (
+                <img src={qrDataUrl} alt={`QR ${qrModalTable.name}`} className="w-48 h-48 mx-auto block" />
+              ) : (
+                <div className="w-48 h-48 flex items-center justify-center text-stone-400 text-xs">
+                  Generando QR...
+                </div>
+              )}
               <p className="text-[10px] text-black font-black uppercase tracking-wider mt-3">
-                Escanea para pedir · Tacos El Patrón
+                Escanea para pedir · {config.name}
               </p>
             </div>
 
@@ -1133,6 +1667,48 @@ function AdminPanel() {
                 className="flex-1 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs cursor-pointer shadow"
               >
                 🖨️ Imprimir
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── MODAL: RECHAZAR PEDIDO ──────────────────────────────────────── */}
+      {rejectTarget && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#170f0a] border border-[#271911] rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <h3 className="font-serif text-xl font-black text-white mb-1">
+              Rechazar pedido #{rejectTarget.orderNumber}
+            </h3>
+            <p className="text-xs text-stone-400 mb-4">
+              {rejectTarget.tableName} · ${rejectTarget.total}
+            </p>
+            <label className="text-xs font-bold text-stone-300 block mb-1.5">Motivo del rechazo</label>
+            <select
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              className="w-full bg-[#120b07] border border-[#26170f] rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-orange-500 cursor-pointer mb-3"
+            >
+              <option value="">Selecciona un motivo...</option>
+              <option value="Producto agotado">Producto agotado</option>
+              <option value="Fuera de zona de reparto">Fuera de zona de reparto</option>
+              <option value="Tiempo de espera muy alto">Tiempo de espera muy alto</option>
+              <option value="Restaurante cerrado">Restaurante cerrado</option>
+              <option value="Otro">Otro</option>
+            </select>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setRejectTarget(null)}
+                className="flex-1 py-2.5 rounded-xl bg-stone-800 text-stone-300 font-bold text-xs hover:bg-stone-700 cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={handleRejectOrder}
+                disabled={!rejectReason}
+                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs cursor-pointer disabled:opacity-40"
+              >
+                Rechazar pedido
               </button>
             </div>
           </div>
@@ -1177,7 +1753,8 @@ function AdminPanel() {
                 >
                   <option value="Mesero">Mesero (ve mesas asignadas)</option>
                   <option value="Cocina">Cocina (KDS comandas)</option>
-                  <option value="Gerente">Gerente (permisos completos sin billing)</option>
+                  <option value="Repartidor">Repartidor (domicilios y GPS)</option>
+                  <option value="Gerente">Gerente / Dueño (permisos completos)</option>
                 </select>
               </div>
 

@@ -180,11 +180,19 @@
 .btn-primary:hover::after { left: 100%; }
 
 .nav-scrolled {
-  background-color: color-mix(in oklch, var(--manteca) 92%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 1px 0 rgba(28, 25, 23, 0.06);
-}
+    background-color: color-mix(in oklch, var(--manteca) 92%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 1px 0 rgba(28, 25, 23, 0.06);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 
 .grain-dark::before {
   content: '';

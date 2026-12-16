@@ -94,8 +94,9 @@ function CocinaKDS() {
     createOrder(randomToken, randomItems, "Sin cebolla en un taco");
   };
 
-  // Filter orders
+  // Filter orders (las canceladas no aparecen en cocina)
   const filteredOrders = orders.filter((o) => {
+    if (o.status === "cancelado") return false;
     if (filter === "pendientes") return o.status === "recibido";
     if (filter === "preparacion") return o.status === "en_preparacion";
     if (filter === "listos") return o.status === "listo";
@@ -111,9 +112,6 @@ function CocinaKDS() {
       {/* ── TOP KDS HEADER ────────────────────────────────────────── */}
       <header className="bg-[#18110b] border-b border-[#2d1e15] px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30 shadow-lg">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-orange-600/20 border border-orange-500/40 text-orange-500 flex items-center justify-center text-2xl font-black shadow-inner">
-            👨‍🍳
-          </div>
           <div>
             <div className="flex items-center gap-3">
               <h1 className="font-serif text-2xl font-black tracking-tight text-white">
@@ -148,7 +146,7 @@ function CocinaKDS() {
             }`}
             title="Activar/desactivar timbre de comandas"
           >
-            {soundEnabled ? "🔔 Timbre activo" : "🔕 Timbre silenciado"}
+            {soundEnabled ? "Timbre activo" : "Timbre silenciado"}
           </button>
 
           <button
@@ -171,7 +169,7 @@ function CocinaKDS() {
       {/* ── BANNER ALERT (WHEN NEW ORDER COMES) ────────────────────── */}
       {newOrderAlert && (
         <div className="bg-gradient-to-r from-orange-600 to-amber-600 text-white px-6 py-3 font-bold text-center text-sm shadow-xl flex items-center justify-center gap-2 animate-bounce">
-          <span>🔔</span> {newOrderAlert}
+          {newOrderAlert}
         </div>
       )}
 
@@ -197,7 +195,7 @@ function CocinaKDS() {
                 : "bg-[#1f150e] text-stone-400 hover:text-white"
             }`}
           >
-            🟡 Pendientes
+            Pendientes
             {countPendientes > 0 && (
               <span className="bg-amber-600 text-white text-[10px] px-1.5 py-0.2 rounded-full font-black">
                 {countPendientes}
@@ -213,7 +211,7 @@ function CocinaKDS() {
                 : "bg-[#1f150e] text-stone-400 hover:text-white"
             }`}
           >
-            🔵 En Preparación
+            En Preparación
             {countPrep > 0 && (
               <span className="bg-blue-600 text-white text-[10px] px-1.5 py-0.2 rounded-full font-black">
                 {countPrep}
@@ -229,7 +227,7 @@ function CocinaKDS() {
                 : "bg-[#1f150e] text-stone-400 hover:text-white"
             }`}
           >
-            🟢 Listos para servir
+            Listos para servir
             {countListos > 0 && (
               <span className="bg-emerald-600 text-white text-[10px] px-1.5 py-0.2 rounded-full font-black">
                 {countListos}
@@ -270,7 +268,7 @@ function CocinaKDS() {
               let borderClass = "border-[#2b1c12]";
               let statusPill = (
                 <span className="bg-amber-500/20 text-amber-400 border border-amber-500/40 text-[11px] px-2.5 py-1 rounded-full font-bold">
-                  🟡 Recibido
+                  Recibido
                 </span>
               );
 
@@ -278,14 +276,21 @@ function CocinaKDS() {
                 borderClass = "border-blue-500/50 shadow-[0_0_20px_rgba(59,130,246,0.15)]";
                 statusPill = (
                   <span className="bg-blue-500/20 text-blue-400 border border-blue-500/40 text-[11px] px-2.5 py-1 rounded-full font-bold">
-                    👨‍🍳 En Preparación
+                    En Preparación
                   </span>
                 );
               } else if (ord.status === "listo") {
                 borderClass = "border-emerald-500/50 shadow-[0_0_20px_rgba(16,185,129,0.15)]";
                 statusPill = (
                   <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[11px] px-2.5 py-1 rounded-full font-bold">
-                    🍽️ Listo para servir
+                    Listo para servir
+                  </span>
+                );
+              } else if (ord.status === "en_camino") {
+                borderClass = "border-purple-500/50";
+                statusPill = (
+                  <span className="bg-purple-500/20 text-purple-400 border border-purple-500/40 text-[11px] px-2.5 py-1 rounded-full font-bold">
+                    🛵 En camino
                   </span>
                 );
               }
@@ -304,10 +309,10 @@ function CocinaKDS() {
                         </span>
                         <span className="text-xs text-stone-400">({ord.zone})</span>
                         {ord.type === "domicilio" && (
-                          <span className="bg-emerald-500/20 text-emerald-400 text-[10px] px-2 py-0.5 rounded-full border border-emerald-500/30 font-bold">🛵 Domicilio</span>
+                          <span className="bg-emerald-500/20 text-emerald-400 text-[10px] px-2 py-0.5 rounded-full border border-emerald-500/30 font-bold">Domicilio</span>
                         )}
                         {ord.type === "llevar" && (
-                          <span className="bg-amber-500/20 text-amber-400 text-[10px] px-2 py-0.5 rounded-full border border-amber-500/30 font-bold">🥡 Llevar</span>
+                          <span className="bg-amber-500/20 text-amber-400 text-[10px] px-2 py-0.5 rounded-full border border-amber-500/30 font-bold">Llevar</span>
                         )}
                       </div>
                       <span className="text-[11px] text-stone-400 font-mono">
@@ -358,7 +363,7 @@ function CocinaKDS() {
                     {ord.type === "domicilio" && ord.deliveryInfo && (
                       <div className="bg-emerald-900/20 border border-emerald-500/30 rounded-xl p-2.5 mt-3">
                         <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider block mb-1">
-                          🛵 ENTREGA A DOMICILIO
+                          ENTREGA A DOMICILIO
                         </span>
                         <p className="text-xs text-white font-semibold">{ord.deliveryInfo.customerName}</p>
                         <p className="text-xs text-stone-300">📞 {ord.deliveryInfo.phone}</p>
@@ -384,9 +389,12 @@ function CocinaKDS() {
                           </a>
                         )}
                         <p className="text-xs text-amber-400 font-bold mt-1">
-                          💵 {ord.deliveryInfo.paymentMethod === "efectivo" ? "Paga en efectivo" : "Pago por transferencia"}
+                          💵 {ord.deliveryInfo.paymentMethod === "efectivo" ? "Paga en efectivo" : ord.deliveryInfo.paymentMethod === "tarjeta" ? "Paga con tarjeta" : "Pago por transferencia"}
                           {ord.deliveryInfo.cashChangeFor ? ` · cambio de ${ord.deliveryInfo.cashChangeFor}` : ""}
                         </p>
+                        {ord.driverName && (
+                          <p className="text-xs text-purple-400 font-bold mt-1">🛵 Repartidor: {ord.driverName}</p>
+                        )}
                       </div>
                     )}
 
@@ -417,7 +425,7 @@ function CocinaKDS() {
                         onClick={() => handleStatusChange(ord.id, "en_preparacion")}
                         className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
                       >
-                        👨‍🍳 Empezar preparación
+                        Empezar preparación
                       </button>
                     )}
 
@@ -426,17 +434,30 @@ function CocinaKDS() {
                         onClick={() => handleStatusChange(ord.id, "listo")}
                         className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
                       >
-                        🍽️ Marcar LISTO para servir
+                        Marcar LISTO para servir
                       </button>
                     )}
 
-                    {ord.status === "listo" && (
+                    {ord.status === "listo" && ord.type !== "domicilio" && (
                       <button
                         onClick={() => handleStatusChange(ord.id, "entregado")}
                         className="w-full py-3 rounded-xl bg-stone-700 hover:bg-stone-600 text-white font-bold text-xs uppercase tracking-wider shadow transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
                       >
-                        ✅ Marcar ENTREGADO a la mesa
+                        Marcar ENTREGADO a la mesa
                       </button>
+                    )}
+
+                    {ord.status === "listo" && ord.type === "domicilio" && (
+                      <div className="w-full py-3 rounded-xl bg-purple-900/30 border border-purple-500/30 text-purple-300 font-bold text-xs uppercase tracking-wider text-center">
+                        🛵 Esperando repartidor
+                        {ord.driverName ? ` · ${ord.driverName}` : ""}
+                      </div>
+                    )}
+
+                    {ord.status === "en_camino" && (
+                      <div className="w-full py-3 rounded-xl bg-purple-900/30 border border-purple-500/30 text-purple-300 font-bold text-xs uppercase tracking-wider text-center">
+                        🛵 {ord.driverName ?? "Repartidor"} va en camino
+                      </div>
                     )}
                   </div>
                 </div>

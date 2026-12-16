@@ -5,17 +5,59 @@ type OrderTrackingModalProps = {
   onClose: () => void;
 };
 
-const ORDER_STEPS = [
-  { key: "recibido", label: "Pedido recibido", desc: "Guardado en el sistema", emoji: "🟡" },
-  { key: "en_preparacion", label: "En preparación", desc: "Cocina está preparando tus platillos...", emoji: "👨‍🍳" },
-  { key: "listo", label: "Listo para servir", desc: "El mesero lleva la comanda a tu mesa", emoji: "🍽️" },
-  { key: "entregado", label: "Entregado", desc: "¡Buen provecho! Mesa atendida", emoji: "✅" },
+const BASE_ORDER_STEPS = [
+  { key: "recibido", label: "Pedido recibido", desc: "Guardado en el sistema" },
+  { key: "en_preparacion", label: "En preparación", desc: "Cocina está preparando tus platillos..." },
+  { key: "listo", label: "Listo", desc: "Tu pedido está empacado y listo" },
+];
+
+const DELIVERY_STEPS = [
+  { key: "en_camino", label: "En camino", desc: "El repartidor va en camino a tu domicilio" },
+  { key: "entregado", label: "Entregado", desc: "¡Buen provecho! Disfruta tu pedido" },
+];
+
+const PICKUP_STEPS = [
+  { key: "entregado", label: "Entregado", desc: "¡Buen provecho! Disfruta tu pedido" },
 ];
 
 export function OrderTrackingModal({ order, onClose }: OrderTrackingModalProps) {
   if (!order) return null;
 
+  const ORDER_STEPS =
+    order.type === "domicilio"
+      ? [...BASE_ORDER_STEPS, ...DELIVERY_STEPS]
+      : order.type === "llevar"
+      ? [...BASE_ORDER_STEPS, ...PICKUP_STEPS]
+      : [
+          ...BASE_ORDER_STEPS,
+          { key: "entregado", label: "Entregado", desc: "¡Buen provecho! Mesa atendida" },
+        ];
+
   const currentIdx = ORDER_STEPS.findIndex((s) => s.key === order.status);
+
+  if (order.status === "cancelado") {
+    return (
+      <>
+        <div className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md" onClick={onClose} />
+        <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[100] w-[92%] max-w-[440px] bg-[#160f0a] border border-red-900/50 rounded-3xl shadow-2xl p-6 text-white">
+          <div className="text-center py-6">
+            <div className="text-5xl mb-3">❌</div>
+            <h3 className="font-serif text-2xl font-black text-red-400">Pedido cancelado</h3>
+            <p className="text-sm text-stone-400 mt-2">
+              Tu pedido #{order.orderNumber} fue cancelado
+              {order.cancelReason ? `: ${order.cancelReason}` : "."}
+            </p>
+            <button
+              onClick={onClose}
+              className="mt-6 w-full py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold text-sm cursor-pointer"
+            >
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -31,7 +73,7 @@ export function OrderTrackingModal({ order, onClose }: OrderTrackingModalProps) 
               </span>
             </div>
             <p className="text-xs text-stone-400 mt-0.5">
-              📍 {order.tableName} · Zona {order.zone}
+              {order.tableName} · Zona {order.zone}
             </p>
           </div>
           <button
@@ -61,7 +103,7 @@ export function OrderTrackingModal({ order, onClose }: OrderTrackingModalProps) 
                         : "bg-[#251810] text-stone-600 border border-[#352216]"
                     }`}
                   >
-                    {isDone && !isCurrent ? "✓" : st.emoji}
+                    {isDone && !isCurrent ? "✓" : i + 1}
                   </div>
                   {i < ORDER_STEPS.length - 1 && (
                     <div
@@ -93,6 +135,29 @@ export function OrderTrackingModal({ order, onClose }: OrderTrackingModalProps) 
           })}
         </div>
 
+        {/* Repartidor en camino */}
+        {order.status === "en_camino" && order.driverName && (
+          <div className="bg-emerald-900/20 border border-emerald-500/30 rounded-2xl p-3.5 mb-4 flex items-center gap-3">
+            <span className="text-2xl">🛵</span>
+            <div>
+              <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+                Repartidor en camino
+              </p>
+              <p className="text-sm text-white font-semibold">{order.driverName}</p>
+              {order.driverLocation && (
+                <a
+                  href={`https://www.google.com/maps?q=${order.driverLocation.lat},${order.driverLocation.lng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs text-emerald-400 underline"
+                >
+                  Ver ubicación en Maps
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Order Items summary */}
         <div className="bg-[#1c120b] border border-[#2d1e15] rounded-2xl p-4 mt-2">
           <div className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-2.5">
@@ -117,7 +182,7 @@ export function OrderTrackingModal({ order, onClose }: OrderTrackingModalProps) 
           onClick={onClose}
           className="w-full mt-5 py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-sm tracking-wide transition-all cursor-pointer shadow-md"
         >
-          + Agregar más platillos a mi mesa
+          Agregar más platillos a mi mesa
         </button>
       </div>
     </>

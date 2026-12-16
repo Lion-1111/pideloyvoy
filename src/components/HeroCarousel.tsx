@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-const HERO_IMAGES = [
+const DEFAULT_HERO_IMAGES = [
   "/burrito 1.jpg",
   "/burrito 2.jpg",
   "/torta 1.jpg",
@@ -8,15 +8,17 @@ const HERO_IMAGES = [
   "/tacos 1.jpg",
 ];
 
-export function HeroCarousel() {
+export function HeroCarousel({ images }: { images?: string[] }) {
+  const HERO_IMAGES = images && images.length > 0 ? images : DEFAULT_HERO_IMAGES;
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
+    if (HERO_IMAGES.length <= 1) return;
     const timer = setInterval(() => {
       setCurrent((c) => (c + 1) % HERO_IMAGES.length);
     }, 2800);
     return () => clearInterval(timer);
-  }, []);
+  }, [HERO_IMAGES.length]);
 
   return (
     <div className="absolute inset-0 bg-carb z-0 overflow-hidden">
