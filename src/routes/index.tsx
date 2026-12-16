@@ -17,7 +17,7 @@ import {
 } from "../lib/admin-store";
 import { CartDrawer, type CartItem } from "../components/CartDrawer";
 import { OrderTrackingModal } from "../components/OrderTrackingModal";
-import { HeroCarousel } from "../components/HeroCarousel";
+import { PortadaFondo, PortadaFrase, PortadaLogo, TemaToggle } from "../components/Portada";
 import { type Dish } from "../components/DishOrbitCarousel";import { TopDishes } from "../components/TopDishes"; import { RewardsSection } from "../components/RewardsSection";
 import { ItemExtrasModal } from "../components/ItemExtrasModal";
 
@@ -492,7 +492,7 @@ function Home() {
 
       {/* ── FULLSCREEN PREMIUM HERO ────────────────────────────────────────── */}
       <section className="relative h-[62svh] min-h-[430px] max-h-[560px] md:h-[68svh] md:max-h-[640px] w-full flex items-center justify-center overflow-hidden bg-carb">
-        <HeroCarousel images={config.heroImages} />
+        <PortadaFondo fallback={config.heroImages?.[0]} /><TemaToggle />
         <div className="absolute inset-0 bg-carb/65 z-10" />
 
         <div className="relative z-20 w-full max-w-7xl mx-auto px-6 lg:px-10 flex flex-col items-center text-center">
@@ -504,14 +504,14 @@ function Home() {
             <span className="w-8 md:w-12 h-[1px] bg-terra" />
           </div>
 
-          <h1 className="font-display text-[clamp(2.2rem,9vw,5.5rem)] leading-[0.88] text-manteca mb-6 md:mb-8">
+          <PortadaLogo fallback={config.logo} /><h1 className="font-display text-[clamp(2.2rem,9vw,5.5rem)] leading-[0.88] text-manteca mb-6 md:mb-8">
             TACOS
             <br />
             <span className="text-terra italic">EL PATRÓN</span>
           </h1>
 
           <p className="text-manteca/85 text-sm md:text-2xl leading-relaxed max-w-3xl mb-8 md:mb-10 font-light px-4 md:px-0">
-            Burritos gigantes, tortas de alta gama y tacos al comal con recetas tradicionales, fuego y pasión auténtica.
+            <PortadaFrase />
           </p>
 
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-6 w-full max-w-xs sm:max-w-none">
@@ -519,16 +519,16 @@ function Home() {
               href="#menu"
               className="w-full sm:w-auto bg-terra text-manteca px-9 py-4 rounded-full text-sm font-bold hover:bg-salsa transition-all duration-300 inline-flex items-center justify-center gap-3 shadow-lg hover:scale-105 active:scale-95"
             >
-              Descubrir Menú
+              Ver menú
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
             </a>
             <a
-              href="#contacto"
+              href="#menu"
               className="w-full sm:w-auto px-9 py-4 rounded-full text-sm font-bold text-manteca border border-manteca/30 hover:border-terra hover:text-terra transition-all duration-300 flex items-center justify-center"
             >
-              Visítanos y Horarios
+              Pedir
             </a>
           </div>
         </div>
@@ -1043,10 +1043,10 @@ function Home() {
       {cartCount > 0 && (
         <button
           onClick={() => setCartOpen(true)}
-          className="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-orange-500 via-orange-600 to-amber-600 text-white px-6 py-3.5 rounded-full shadow-[0_8px_30px_rgba(234,88,12,0.5)] flex items-center gap-3 font-bold text-sm hover:scale-105 active:scale-95 transition-all cursor-pointer border border-orange-400/40"
+          aria-label="Ver carrito" className="carrito-barra fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 text-white px-6 py-3.5 rounded-full shadow-[0_8px_30px_rgba(234,88,12,0.5)] flex items-center gap-3 font-bold text-sm hover:scale-105 active:scale-95 transition-all cursor-pointer border border-orange-400/40"
         >
           <span className="text-lg">🛒</span>
-          <span>Ver orden ({cartCount})</span>
+          <span>Ver carrito · {cartCount} {cartCount === 1 ? "producto" : "productos"}</span>
           <span className="bg-black/30 px-2.5 py-1 rounded-full text-xs font-black">
             ${cartTotal}
           </span>

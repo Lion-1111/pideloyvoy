@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import QRCode from "qrcode";
-import { compressImage } from "../lib/image-utils";
+import { compressImage } from "../lib/image-utils"; import { AdminPortada } from "../components/Portada";
 import { useAuth } from "../hooks/use-auth";
 import {
   type Order,
@@ -40,7 +40,7 @@ function AdminPanel() {
   const { user } = useAuth();
   const restaurantId = user?.restaurantId ?? "rest-1";
   const [activeTab, setActiveTab] = useState<
-    "pedidos" | "menu" | "mesas" | "turnos" | "staff" | "config"
+    "pedidos" | "menu" | "mesas" | "turnos" | "staff" | "portada" | "config"
   >("pedidos");
 
   // Stores
@@ -447,7 +447,7 @@ function AdminPanel() {
               { id: "mesas", label: "Mesas & Códigos QR", badge: tables.length },
               { id: "turnos", label: "Turnos & Reportes", badge: shift.isOpen ? "Abierto" : "Cerrado" },
               { id: "staff", label: "Personal & Roles", badge: staff.length },
-              { id: "config", label: "Configuración" },
+              { id: "portada", label: "Portada" }, { id: "config", label: "Configuración" },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -1052,7 +1052,7 @@ function AdminPanel() {
         {/* ══════════════════════════════════════════════════════════════════
              TAB 5: RESTAURANT CONFIGURATION
         ══════════════════════════════════════════════════════════════════ */}
-        {activeTab === "config" && (
+        {activeTab === "portada" && <AdminPortada />} {activeTab === "config" && (
           <div className="max-w-2xl space-y-6">
             <div>
               <h2 className="font-serif text-3xl font-black text-white">Configuración del Negocio</h2>
