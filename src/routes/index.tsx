@@ -533,7 +533,7 @@ function Home() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium text-manteca/90"><span className="inline-flex items-center gap-1.5"><Star className="h-4 w-4 fill-current" aria-hidden="true" /> 4.9</span><span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" aria-hidden="true" /> Abierto hasta 23:00</span><span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" aria-hidden="true" /> Av. Revolución 847, CDMX</span></div> {/* Scroll Indicator */}
+        <div className="relative z-20 mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6 text-sm font-medium text-manteca/90"><span className="inline-flex items-center gap-1.5"><Star className="h-4 w-4 fill-current" aria-hidden="true" /> 4.9</span><span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" aria-hidden="true" /> Abierto hasta 23:00</span><span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" aria-hidden="true" /> Av. Revolución 847, CDMX</span></div> {/* Scroll Indicator */}
         <div className="hidden flex-col items-center gap-2">
           <span className="text-[10px] uppercase tracking-[0.2em] text-manteca/60 font-medium">
             Desliza para ver el menú
