@@ -491,18 +491,17 @@ function Home() {
       </div>
 
       {/* ── PORTADA LIMPIA ────────────────────────────────────────── */}
-      <section className="relative w-full bg-[#fff7e8] pb-10">
-        <div className="relative h-52 w-full overflow-hidden sm:h-64 md:h-80">
+      <section className="relative w-full bg-white">
+        <div className="relative h-[400px] w-full overflow-hidden sm:h-[520px] lg:h-[600px]">
           <PortadaFondo fallback={config.heroImages?.[0]} />
         </div>
 
-        <div className="relative z-20 mx-auto -mt-8 w-full max-w-3xl px-4 sm:px-6">
-          <div className="rounded-3xl bg-white p-5 text-left shadow-xl ring-1 ring-black/10 sm:p-7">
+        <div className="relative z-20 -mt-20 w-full sm:-mt-24">
+          <div className="w-full rounded-t-[2rem] bg-white px-5 pb-8 pt-6 text-left shadow-[0_-12px_35px_rgba(0,0,0,0.18)] sm:px-10 sm:pb-10 sm:pt-8 lg:px-16">
             <div className="flex items-center gap-4">
               <PortadaLogo fallback={config.logo} />
               <div className="min-w-0">
-                <h1 className="font-display text-4xl leading-none tracking-wide text-neutral-900 sm:text-5xl">
-                  TACOS EL PATRÓN
+                <h1 className="font-display text-[2.6rem] leading-[0.95] tracking-wide text-neutral-900 sm:text-6xl lg:text-7xl"><span className="block">TACOS</span><span className="block">EL PATRÓN</span>
                 </h1>
                 <p className="mt-2 text-base text-neutral-600 sm:text-lg">
                   Tacos, burritos y tortas al comal
@@ -510,7 +509,7 @@ function Home() {
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-neutral-700">
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-neutral-700 min-[420px]:text-sm sm:gap-x-5">
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
                 4.9
@@ -525,7 +524,7 @@ function Home() {
               </span>
             </div>
 
-            <div className="mt-6 flex gap-3">
+            <div className="mt-6 flex max-w-3xl gap-3">
               <button
                 type="button"
                 onClick={() => document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" })}

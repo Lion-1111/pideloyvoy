@@ -10,8 +10,8 @@ export function PortadaFondo({ fallback }: { fallback?: string }) {
 export function PortadaLogo({ fallback }: { fallback?: string }) {
   const { cfg } = usePortada();
   const src = cfg.logo || fallback || "";
-  if (!src) return h("div", { "aria-label": "Tacos El Patrón", className: "grid h-16 w-16 shrink-0 place-items-center rounded-full bg-orange-500 font-display text-2xl tracking-wide text-white ring-2 ring-orange-100 sm:h-20 sm:w-20 sm:text-3xl" }, "EP");
-  return h("img", { src, alt: "Logo", className: "h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-orange-100 sm:h-20 sm:w-20" }); }
+  if (!src) return h("div", { "aria-label": "Tacos El Patrón", className: "grid h-24 w-24 shrink-0 place-items-center rounded-full border-4 border-white bg-[#fff3d6] font-display text-3xl tracking-wide text-neutral-900 shadow-md ring-2 ring-neutral-900 sm:h-28 sm:w-28 sm:text-4xl" }, "EP");
+  return h("img", { src, alt: "Logo", className: "h-24 w-24 shrink-0 rounded-full border-4 border-white bg-[#fff3d6] object-cover shadow-md ring-2 ring-neutral-900 sm:h-28 sm:w-28" }); }
 export function PortadaFrase() { const { cfg } = usePortada(); return cfg.frase; }
 export function TemaToggle() {
   const { cfg, update } = usePortada();
