@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import QRCode from "qrcode";
 import { compressImage } from "../lib/image-utils"; import { AdminPortada } from "../components/Portada";
-import { useAuth } from "../hooks/use-auth"; import { ArrowUpRight, Banknote, Bell, BellOff, Bike, Briefcase, Camera, ChartColumn, ChefHat, CircleCheck, ClipboardList, Crown, FolderOpen, Hourglass, Inbox, LayoutGrid, MapPin, NotebookPen, Package, Play, Printer, QrCode, RefreshCw, Settings, Smartphone, Square, Timer, TriangleAlert, Users, UtensilsCrossed, Wallet } from "lucide-react";
+import { useAuth } from "../hooks/use-auth"; import { ArrowUpRight, Banknote, Bell, BellOff, Motorbike, Briefcase, Camera, ChartColumn, ChefHat, CircleCheck, ClipboardList, Crown, FolderOpen, Hourglass, Inbox, LayoutGrid, MapPin, NotebookPen, Package, Play, Printer, QrCode, RefreshCw, Settings, Smartphone, Square, Timer, TriangleAlert, Users, UtensilsCrossed, Wallet } from "lucide-react";
 import {
   type Order,
   getOrders,
@@ -584,7 +584,7 @@ function AdminPanel() {
                       {/* Delivery info */}
                       {ord.type === "domicilio" && ord.deliveryInfo && (
                         <div className="text-[11px] text-stone-400 space-y-0.5 bg-emerald-900/10 border border-emerald-500/20 rounded-xl p-2.5">
-                          <p className="text-emerald-400 font-bold"><Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Domicilio</p>
+                          <p className="text-emerald-400 font-bold"><Motorbike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Domicilio</p>
                           <p>{ord.deliveryInfo.customerName} · {ord.deliveryInfo.phone}</p>
                           {ord.deliveryInfo.calle && (
                             <p><MapPin className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {ord.deliveryInfo.calle} #{ord.deliveryInfo.numero}{ord.deliveryInfo.colonia ? `, ${ord.deliveryInfo.colonia}` : ""}</p>

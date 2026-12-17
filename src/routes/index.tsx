@@ -19,7 +19,7 @@ import { CartDrawer, type CartItem } from "../components/CartDrawer";
 import { OrderTrackingModal } from "../components/OrderTrackingModal";
 import { PortadaFondo, PortadaFrase, PortadaLogo, TemaToggle } from "../components/Portada";
 import { DishOrbitCarousel, type Dish } from "../components/DishOrbitCarousel"; import { RewardsSection } from "../components/RewardsSection";
-import { ItemExtrasModal } from "../components/ItemExtrasModal"; import { Bike, BookOpen, ChefHat, Clock, Crown, Diamond, Flame, MapPin, ShoppingCart, Star } from "lucide-react";
+import { ItemExtrasModal } from "../components/ItemExtrasModal"; import { Motorbike, BookOpen, ChefHat, Clock, Crown, Diamond, Flame, MapPin, ShoppingCart, Star } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -491,7 +491,7 @@ function Home() {
       </div>
 
       {/* ── FULLSCREEN PREMIUM HERO ────────────────────────────────────────── */}
-      <section className="relative h-[62svh] min-h-[430px] max-h-[560px] md:h-[68svh] md:max-h-[640px] w-full flex flex-col items-center justify-center overflow-hidden bg-carb">
+      <section className="relative min-h-[600px] py-14 md:min-h-[640px] w-full flex flex-col items-center justify-center overflow-hidden bg-carb">
         <PortadaFondo fallback={config.heroImages?.[0]} /><TemaToggle />
         <div className="absolute inset-0 bg-carb/65 z-10" />
 
@@ -528,7 +528,7 @@ function Home() {
               href="#menu"
               className="w-full sm:w-auto bg-terra text-manteca px-9 py-4 rounded-full text-sm font-bold hover:bg-salsa transition-all duration-300 flex items-center justify-center"
             >
-              <Bike className="h-5 w-5" aria-hidden="true" /> Pedir
+              <Motorbike className="h-5 w-5" aria-hidden="true" /> Pedir
             </a>
           </div>
         </div>

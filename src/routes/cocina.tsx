@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react"; import { ArrowUpRight, Banknote, Bell, BellOff, Bike, ChefHat, CircleCheck, ClipboardList, Clock, Lightbulb, MapPin, Package, Phone, RefreshCw, Smartphone, Sparkles, Timer, TriangleAlert, UtensilsCrossed } from "lucide-react";
+import { useEffect, useState } from "react"; import { ArrowUpRight, Banknote, Bell, BellOff, Motorbike, ChefHat, CircleCheck, ClipboardList, Clock, Lightbulb, MapPin, Package, Phone, RefreshCw, Smartphone, Sparkles, Timer, TriangleAlert, UtensilsCrossed } from "lucide-react";
 import {
   type Order,
   type OrderStatus,
@@ -290,7 +290,7 @@ function CocinaKDS() {
                 borderClass = "border-purple-500/50";
                 statusPill = (
                   <span className="bg-purple-500/20 text-purple-400 border border-purple-500/40 text-[11px] px-2.5 py-1 rounded-full font-bold">
-                    <Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> En camino
+                    <Motorbike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> En camino
                   </span>
                 );
               }
@@ -393,7 +393,7 @@ function CocinaKDS() {
                           {ord.deliveryInfo.cashChangeFor ? ` · cambio de ${ord.deliveryInfo.cashChangeFor}` : ""}
                         </p>
                         {ord.driverName && (
-                          <p className="text-xs text-purple-400 font-bold mt-1"><Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Repartidor: {ord.driverName}</p>
+                          <p className="text-xs text-purple-400 font-bold mt-1"><Motorbike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Repartidor: {ord.driverName}</p>
                         )}
                       </div>
                     )}
@@ -449,14 +449,14 @@ function CocinaKDS() {
 
                     {ord.status === "listo" && ord.type === "domicilio" && (
                       <div className="w-full py-3 rounded-xl bg-purple-900/30 border border-purple-500/30 text-purple-300 font-bold text-xs uppercase tracking-wider text-center">
-                        <Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Esperando repartidor
+                        <Motorbike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Esperando repartidor
                         {ord.driverName ? ` · ${ord.driverName}` : ""}
                       </div>
                     )}
 
                     {ord.status === "en_camino" && (
                       <div className="w-full py-3 rounded-xl bg-purple-900/30 border border-purple-500/30 text-purple-300 font-bold text-xs uppercase tracking-wider text-center">
-                        <Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {ord.driverName ?? "Repartidor"} va en camino
+                        <Motorbike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {ord.driverName ?? "Repartidor"} va en camino
                       </div>
                     )}
                   </div>

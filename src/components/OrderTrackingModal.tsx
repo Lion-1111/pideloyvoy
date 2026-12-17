@@ -1,4 +1,4 @@
-import { type Order } from "../lib/orders-store"; import { Bike, CircleX } from "lucide-react";
+import { type Order } from "../lib/orders-store"; import { Motorbike, CircleX } from "lucide-react";
 
 type OrderTrackingModalProps = {
   order: Order | null;
@@ -138,7 +138,7 @@ export function OrderTrackingModal({ order, onClose }: OrderTrackingModalProps) 
         {/* Repartidor en camino */}
         {order.status === "en_camino" && order.driverName && (
           <div className="bg-emerald-900/20 border border-emerald-500/30 rounded-2xl p-3.5 mb-4 flex items-center gap-3">
-            <span className="text-2xl"><Bike className="inline-block h-[1em] w-[1em] align-[-0.1em]" aria-hidden="true" /></span>
+            <span className="text-2xl"><Motorbike className="inline-block h-[1em] w-[1em] align-[-0.1em]" aria-hidden="true" /></span>
             <div>
               <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
                 Repartidor en camino

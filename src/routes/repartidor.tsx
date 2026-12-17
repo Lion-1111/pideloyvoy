@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react"; import { ArrowUpRight, Banknote, Bike, CircleCheck, CornerUpLeft, CreditCard, Landmark, Map, MapPin, NotebookPen, Phone } from "lucide-react";
+import { useEffect, useRef, useState } from "react"; import { ArrowUpRight, Banknote, Motorbike, CircleCheck, CornerUpLeft, CreditCard, Landmark, Map, MapPin, NotebookPen, Phone } from "lucide-react";
 import { useAuth } from "../hooks/use-auth";
 import {
   type Order,
@@ -188,7 +188,7 @@ function RepartidorScreen() {
       {/* Header */}
       <header className="bg-[#18110b] border-b border-[#2d1e15] px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
         <div>
-          <h1 className="font-serif text-2xl font-black"><Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Repartidor</h1>
+          <h1 className="font-serif text-2xl font-black"><Motorbike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Repartidor</h1>
           <p className="text-xs text-stone-400">{user?.name} · Pedidos a domicilio</p>
         </div>
         <div className="flex items-center gap-3">
@@ -241,7 +241,7 @@ function RepartidorScreen() {
                           onClick={() => handleSalio(o)}
                           className="flex-1 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-black uppercase tracking-wider transition-all"
                         >
-                          <Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {o.driverLocation ? "GPS activo" : "Salí"}
+                          <Motorbike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {o.driverLocation ? "GPS activo" : "Salí"}
                         </button>
                       )}
                       <button
@@ -275,7 +275,7 @@ function RepartidorScreen() {
                         onClick={() => handleSalio(o)}
                         className="flex-1 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-black uppercase tracking-wider transition-all"
                       >
-                        <Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Salí
+                        <Motorbike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Salí
                       </button>
                       <button
                         onClick={() => handleDevolver(o)}

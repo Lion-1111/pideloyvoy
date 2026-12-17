@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react"; import { Banknote, Bike, CircleX, ClipboardList, CreditCard, RefreshCw, Trophy, Wallet } from "lucide-react";
+import { useEffect, useState } from "react"; import { Banknote, Motorbike, CircleX, ClipboardList, CreditCard, RefreshCw, Trophy, Wallet } from "lucide-react";
 import { useAuth } from "../hooks/use-auth";
 import { type Order, getOrders, subscribeToOrders } from "../lib/orders-store";
 
@@ -135,7 +135,7 @@ function CajaScreen() {
 
           {/* Efectivo por repartidor */}
           <section className="bg-[#170f0a] border border-[#271911] rounded-3xl p-6">
-            <h2 className="font-serif text-lg font-black text-white mb-4"><Bike className="mr-2 inline-block h-[1em] w-[1em] align-[-0.1em]" aria-hidden="true" /> Efectivo por repartidor</h2>
+            <h2 className="font-serif text-lg font-black text-white mb-4"><Motorbike className="mr-2 inline-block h-[1em] w-[1em] align-[-0.1em]" aria-hidden="true" /> Efectivo por repartidor</h2>
             <div className="space-y-3">
               {Object.keys(cashByDriver).length === 0 && (
                 <p className="text-xs text-stone-500">Sin entregas en efectivo hoy.</p>
