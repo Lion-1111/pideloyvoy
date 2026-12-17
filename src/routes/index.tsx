@@ -498,7 +498,7 @@ function Home() {
 
         <div className="relative z-20 -mt-20 w-full sm:-mt-24">
           <div className="w-full rounded-t-[2rem] bg-white px-5 pb-8 pt-6 text-left shadow-[0_-12px_35px_rgba(0,0,0,0.18)] sm:px-10 sm:pb-10 sm:pt-8 lg:px-16">
-            <div className="flex items-center gap-4">
+            <div className="mx-auto flex w-full max-w-5xl items-center gap-4 sm:gap-5">
               <PortadaLogo fallback={config.logo} />
               <div className="min-w-0">
                 <h1 className="font-display text-[2.6rem] leading-[0.95] tracking-wide text-neutral-900 sm:text-6xl lg:text-7xl"><span className="block">TACOS</span><span className="block">EL PATRÓN</span>
@@ -509,7 +509,7 @@ function Home() {
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-neutral-700 min-[420px]:text-sm sm:gap-x-5">
+            <div className="mx-auto mt-5 flex w-full max-w-5xl flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-neutral-700 min-[420px]:text-sm sm:gap-x-5">
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
                 4.9
@@ -524,7 +524,7 @@ function Home() {
               </span>
             </div>
 
-            <div className="mt-6 flex max-w-3xl gap-3">
+            <div className="mx-auto mt-6 flex w-full max-w-5xl gap-3">
               <button
                 type="button"
                 onClick={() => document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" })}
