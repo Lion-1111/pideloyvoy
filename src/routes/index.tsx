@@ -17,7 +17,7 @@ import {
 } from "../lib/admin-store";
 import { CartDrawer, type CartItem } from "../components/CartDrawer";
 import { OrderTrackingModal } from "../components/OrderTrackingModal";
-import { PortadaFondo, PortadaFrase, PortadaLogo, TemaToggle } from "../components/Portada";
+import { PortadaFondo, PortadaLogo } from "../components/Portada";
 import { DishOrbitCarousel, type Dish } from "../components/DishOrbitCarousel"; import { RewardsSection } from "../components/RewardsSection";
 import { ItemExtrasModal } from "../components/ItemExtrasModal"; import { Motorbike, BookOpen, ChefHat, Clock, Crown, Diamond, Flame, MapPin, ShoppingCart, Star } from "lucide-react";
 
@@ -490,55 +490,60 @@ function Home() {
         </div>
       </div>
 
-      {/* ── FULLSCREEN PREMIUM HERO ────────────────────────────────────────── */}
-      <section className="relative min-h-[600px] py-14 md:min-h-[640px] w-full flex flex-col items-center justify-center overflow-hidden bg-carb">
-        <PortadaFondo fallback={config.heroImages?.[0]} /><TemaToggle />
-        <div className="absolute inset-0 bg-carb/65 z-10" />
-
-        <div className="relative z-20 w-full max-w-7xl mx-auto px-6 lg:px-10 flex flex-col items-center text-center">
-          <div className="flex items-center gap-4 mb-4 md:mb-6">
-            <span className="w-8 md:w-12 h-[1px] bg-terra" />
-            <span className="text-[10px] md:text-sm font-semibold tracking-[0.2em] md:tracking-[0.3em] uppercase text-terra">
-              La Nueva Tradición Mexicana
-            </span>
-            <span className="w-8 md:w-12 h-[1px] bg-terra" />
-          </div>
-
-          <PortadaLogo fallback={config.logo} /><h1 className="font-display text-[clamp(2.2rem,9vw,5.5rem)] leading-[0.88] text-manteca mb-6 md:mb-8">
-            TACOS
-            <br />
-            <span className="text-terra italic">EL PATRÓN</span>
-          </h1>
-
-          <p className="text-manteca/85 text-sm md:text-2xl leading-relaxed max-w-3xl mb-8 md:mb-10 font-light px-4 md:px-0">
-            <PortadaFrase />
-          </p>
-
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-6 w-full max-w-xs sm:max-w-none">
-            <a
-              href="#menu"
-              className="w-full sm:w-auto px-9 py-4 rounded-full text-sm font-bold text-manteca border border-manteca/30 hover:border-terra hover:text-terra transition-all duration-300 inline-flex items-center justify-center gap-3 shadow-lg hover:scale-105 active:scale-95"
-            >
-              <BookOpen className="h-4 w-4" aria-hidden="true" /> Ver menú
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-              </svg>
-            </a>
-            <a
-              href="#menu"
-              className="w-full sm:w-auto bg-terra text-manteca px-9 py-4 rounded-full text-sm font-bold hover:bg-salsa transition-all duration-300 flex items-center justify-center"
-            >
-              <Motorbike className="h-5 w-5" aria-hidden="true" /> Pedir
-            </a>
-          </div>
+      {/* ── PORTADA LIMPIA ────────────────────────────────────────── */}
+      <section className="relative w-full bg-[#fff7e8] pb-10">
+        <div className="relative h-52 w-full overflow-hidden sm:h-64 md:h-80">
+          <PortadaFondo fallback={config.heroImages?.[0]} />
         </div>
 
-        <div className="relative z-20 mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6 text-sm font-medium text-manteca/90"><span className="inline-flex items-center gap-1.5"><Star className="h-4 w-4 fill-current" aria-hidden="true" /> 4.9</span><span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" aria-hidden="true" /> Abierto hasta 23:00</span><span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" aria-hidden="true" /> Av. Revolución 847, CDMX</span></div> {/* Scroll Indicator */}
-        <div className="hidden flex-col items-center gap-2">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-manteca/60 font-medium">
-            Desliza para ver el menú
-          </span>
-          <div className="w-[1px] h-10 bg-gradient-to-b from-terra to-transparent" />
+        <div className="relative z-20 mx-auto -mt-8 w-full max-w-3xl px-4 sm:px-6">
+          <div className="rounded-3xl bg-white p-5 text-left shadow-xl ring-1 ring-black/10 sm:p-7">
+            <div className="flex items-center gap-4">
+              <PortadaLogo fallback={config.logo} />
+              <div className="min-w-0">
+                <h1 className="font-display text-4xl leading-none tracking-wide text-neutral-900 sm:text-5xl">
+                  TACOS EL PATRÓN
+                </h1>
+                <p className="mt-2 text-base text-neutral-600 sm:text-lg">
+                  Tacos, burritos y tortas al comal
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-neutral-700">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
+                4.9
+              </span>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <Clock className="h-4 w-4 text-orange-500" aria-hidden="true" />
+                Abierto hasta 23:00
+              </span>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <MapPin className="h-4 w-4 text-orange-500" aria-hidden="true" />
+                Av. Revolución 847, CDMX
+              </span>
+            </div>
+
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" })}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-4 py-3.5 text-base font-semibold text-neutral-900 shadow-sm transition hover:bg-neutral-50"
+              >
+                <BookOpen className="h-5 w-5" aria-hidden="true" />
+                Ver menú
+              </button>
+              <button
+                type="button"
+                onClick={() => document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" })}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-orange-500 px-4 py-3.5 text-base font-semibold text-white shadow-md shadow-orange-500/30 transition hover:bg-orange-600"
+              >
+                <Motorbike className="h-8 w-8" aria-hidden="true" />
+                Pedir
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 

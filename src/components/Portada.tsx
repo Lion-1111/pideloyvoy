@@ -10,8 +10,8 @@ export function PortadaFondo({ fallback }: { fallback?: string }) {
 export function PortadaLogo({ fallback }: { fallback?: string }) {
   const { cfg } = usePortada();
   const src = cfg.logo || fallback || "";
-  if (!src) return null;
-  return h("img", { src, alt: "Logo", className: "mx-auto mb-3 h-20 w-20 rounded-full object-cover ring-2 ring-white/70 sm:h-24 sm:w-24" }); }
+  if (!src) return h("div", { "aria-label": "Tacos El Patrón", className: "grid h-16 w-16 shrink-0 place-items-center rounded-full bg-orange-500 font-display text-2xl tracking-wide text-white ring-2 ring-orange-100 sm:h-20 sm:w-20 sm:text-3xl" }, "EP");
+  return h("img", { src, alt: "Logo", className: "h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-orange-100 sm:h-20 sm:w-20" }); }
 export function PortadaFrase() { const { cfg } = usePortada(); return cfg.frase; }
 export function TemaToggle() {
   const { cfg, update } = usePortada();
