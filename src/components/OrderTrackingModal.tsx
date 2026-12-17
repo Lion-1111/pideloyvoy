@@ -1,4 +1,4 @@
-import { type Order } from "../lib/orders-store";
+import { type Order } from "../lib/orders-store"; import { Bike, CircleX } from "lucide-react";
 
 type OrderTrackingModalProps = {
   order: Order | null;
@@ -41,7 +41,7 @@ export function OrderTrackingModal({ order, onClose }: OrderTrackingModalProps) 
         <div className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md" onClick={onClose} />
         <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[100] w-[92%] max-w-[440px] bg-[#160f0a] border border-red-900/50 rounded-3xl shadow-2xl p-6 text-white">
           <div className="text-center py-6">
-            <div className="text-5xl mb-3">❌</div>
+            <div className="text-5xl mb-3"><CircleX className="mx-auto h-[1em] w-[1em] text-red-500" aria-hidden="true" /></div>
             <h3 className="font-serif text-2xl font-black text-red-400">Pedido cancelado</h3>
             <p className="text-sm text-stone-400 mt-2">
               Tu pedido #{order.orderNumber} fue cancelado
@@ -138,7 +138,7 @@ export function OrderTrackingModal({ order, onClose }: OrderTrackingModalProps) 
         {/* Repartidor en camino */}
         {order.status === "en_camino" && order.driverName && (
           <div className="bg-emerald-900/20 border border-emerald-500/30 rounded-2xl p-3.5 mb-4 flex items-center gap-3">
-            <span className="text-2xl">🛵</span>
+            <span className="text-2xl"><Bike className="inline-block h-[1em] w-[1em] align-[-0.1em]" aria-hidden="true" /></span>
             <div>
               <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
                 Repartidor en camino

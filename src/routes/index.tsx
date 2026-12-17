@@ -19,7 +19,7 @@ import { CartDrawer, type CartItem } from "../components/CartDrawer";
 import { OrderTrackingModal } from "../components/OrderTrackingModal";
 import { PortadaFondo, PortadaFrase, PortadaLogo, TemaToggle } from "../components/Portada";
 import { DishOrbitCarousel, type Dish } from "../components/DishOrbitCarousel"; import { RewardsSection } from "../components/RewardsSection";
-import { ItemExtrasModal } from "../components/ItemExtrasModal";
+import { ItemExtrasModal } from "../components/ItemExtrasModal"; import { Bike, BookOpen, ChefHat, Clock, Crown, Diamond, Flame, MapPin, ShoppingCart, Star } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -259,35 +259,35 @@ function Home() {
         : null;
 
       whatsappText =
-        `🌮 *NUEVO PEDIDO A DOMICILIO #${order.orderNumber}*\n` +
-        `👤 *Cliente:* ${deliveryInfo.customerName}\n` +
-        `📞 *Teléfono:* ${deliveryInfo.phone}\n` +
-        `📍 *Dirección:* ${deliveryInfo.calle} #${deliveryInfo.numero}, Col. ${deliveryInfo.colonia || "S/C"}\n` +
-        (deliveryInfo.deliveryZone ? `🗺️ *Zona:* ${deliveryInfo.deliveryZone}\n` : "") +
-        (deliveryInfo.entreCalles ? `🧭 *Entre calles:* ${deliveryInfo.entreCalles}\n` : "") +
-        (deliveryInfo.referencias ? `🏠 *Referencias:* ${deliveryInfo.referencias}\n` : "") +
-        (gpsLink ? `🗺️ *Ubicación GPS:* ${gpsLink}\n` : "") +
+        `*NUEVO PEDIDO A DOMICILIO #${order.orderNumber}*\n` +
+        `*Cliente:* ${deliveryInfo.customerName}\n` +
+        `*Teléfono:* ${deliveryInfo.phone}\n` +
+        `*Dirección:* ${deliveryInfo.calle} #${deliveryInfo.numero}, Col. ${deliveryInfo.colonia || "S/C"}\n` +
+        (deliveryInfo.deliveryZone ? `*Zona:* ${deliveryInfo.deliveryZone}\n` : "") +
+        (deliveryInfo.entreCalles ? `*Entre calles:* ${deliveryInfo.entreCalles}\n` : "") +
+        (deliveryInfo.referencias ? `*Referencias:* ${deliveryInfo.referencias}\n` : "") +
+        (gpsLink ? `*Ubicación GPS:* ${gpsLink}\n` : "") +
         `\n*Platillos:* \n` +
         cartItems.map((i) => `• ${i.qty}× ${i.name} — $${i.price * i.qty}`).join("\n") +
-        (notes ? `\n\n📝 *Nota cocina:* ${notes}` : "") +
-        `\n\n💵 *Método de pago:* ${paymentLabels[deliveryInfo.paymentMethod || "efectivo"] || "Efectivo"}` +
+        (notes ? `\n\n*Nota cocina:* ${notes}` : "") +
+        `\n\n*Método de pago:* ${paymentLabels[deliveryInfo.paymentMethod || "efectivo"] || "Efectivo"}` +
         (deliveryInfo.cashChangeFor ? ` (${deliveryInfo.cashChangeFor})` : "") +
-        `\n💰 *TOTAL A PAGAR:* $${order.total} (incluye envío)`;
+        `\n*TOTAL A PAGAR:* $${order.total} (incluye envío)`;
     } else if (orderType === "llevar") {
       whatsappText =
-        `🌮 *NUEVO PEDIDO PARA LLEVAR #${order.orderNumber}*\n` +
-        `👤 *Cliente:* ${deliveryInfo?.customerName || "Cliente"}\n` +
-        `📞 *Teléfono:* ${deliveryInfo?.phone || "N/A"}\n\n` +
+        `*NUEVO PEDIDO PARA LLEVAR #${order.orderNumber}*\n` +
+        `*Cliente:* ${deliveryInfo?.customerName || "Cliente"}\n` +
+        `*Teléfono:* ${deliveryInfo?.phone || "N/A"}\n\n` +
         `*Platillos:* \n` +
         cartItems.map((i) => `• ${i.qty}× ${i.name} — $${i.price * i.qty}`).join("\n") +
-        (notes ? `\n\n📝 *Nota cocina:* ${notes}` : "") +
-        `\n\n💰 *Total:* $${order.total}`;
+        (notes ? `\n\n*Nota cocina:* ${notes}` : "") +
+        `\n\n*Total:* $${order.total}`;
     } else {
       whatsappText =
-        `🌮 *NUEVO PEDIDO EN MESA #${order.orderNumber}*\n` +
-        `📍 *${currentTable.tableName}* (Zona ${currentTable.zone})\n\n` +
+        `*NUEVO PEDIDO EN MESA #${order.orderNumber}*\n` +
+        `*${currentTable.tableName}* (Zona ${currentTable.zone})\n\n` +
         cartItems.map((i) => `• ${i.qty}× ${i.name} — $${i.price * i.qty}`).join("\n") +
-        (notes ? `\n\n📝 *Nota:* ${notes}` : "") +
+        (notes ? `\n\n*Nota:* ${notes}` : "") +
         `\n\n*Total:* $${order.total}`;
     }
 
@@ -491,7 +491,7 @@ function Home() {
       </div>
 
       {/* ── FULLSCREEN PREMIUM HERO ────────────────────────────────────────── */}
-      <section className="relative h-[62svh] min-h-[430px] max-h-[560px] md:h-[68svh] md:max-h-[640px] w-full flex items-center justify-center overflow-hidden bg-carb">
+      <section className="relative h-[62svh] min-h-[430px] max-h-[560px] md:h-[68svh] md:max-h-[640px] w-full flex flex-col items-center justify-center overflow-hidden bg-carb">
         <PortadaFondo fallback={config.heroImages?.[0]} /><TemaToggle />
         <div className="absolute inset-0 bg-carb/65 z-10" />
 
@@ -517,23 +517,23 @@ function Home() {
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-6 w-full max-w-xs sm:max-w-none">
             <a
               href="#menu"
-              className="w-full sm:w-auto bg-terra text-manteca px-9 py-4 rounded-full text-sm font-bold hover:bg-salsa transition-all duration-300 inline-flex items-center justify-center gap-3 shadow-lg hover:scale-105 active:scale-95"
+              className="w-full sm:w-auto px-9 py-4 rounded-full text-sm font-bold text-manteca border border-manteca/30 hover:border-terra hover:text-terra transition-all duration-300 inline-flex items-center justify-center gap-3 shadow-lg hover:scale-105 active:scale-95"
             >
-              Ver menú
+              <BookOpen className="h-4 w-4" aria-hidden="true" /> Ver menú
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
             </a>
             <a
               href="#menu"
-              className="w-full sm:w-auto px-9 py-4 rounded-full text-sm font-bold text-manteca border border-manteca/30 hover:border-terra hover:text-terra transition-all duration-300 flex items-center justify-center"
+              className="w-full sm:w-auto bg-terra text-manteca px-9 py-4 rounded-full text-sm font-bold hover:bg-salsa transition-all duration-300 flex items-center justify-center"
             >
-              Pedir
+              <Bike className="h-5 w-5" aria-hidden="true" /> Pedir
             </a>
           </div>
         </div>
 
-        {/* Scroll Indicator */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium text-manteca/90"><span className="inline-flex items-center gap-1.5"><Star className="h-4 w-4 fill-current" aria-hidden="true" /> 4.9</span><span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" aria-hidden="true" /> Abierto hasta 23:00</span><span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" aria-hidden="true" /> Av. Revolución 847, CDMX</span></div> {/* Scroll Indicator */}
         <div className="hidden flex-col items-center gap-2">
           <span className="text-[10px] uppercase tracking-[0.2em] text-manteca/60 font-medium">
             Desliza para ver el menú
@@ -552,7 +552,7 @@ function Home() {
                   <span className="font-display text-lg md:text-2xl text-manteca/90 tracking-wider">
                     {item}
                   </span>
-                  <span className="text-terra text-xs md:text-sm">◆</span>
+                  <span className="text-terra text-xs md:text-sm"><Diamond className="inline-block h-[0.7em] w-[0.7em] fill-current align-[0.1em]" aria-hidden="true" /></span>
                 </span>
               ))
             )}
@@ -703,7 +703,7 @@ function Home() {
             <div className="grid max-sm:grid-cols-2 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 max-sm:gap-3 gap-5 lg:gap-6 max-sm:pb-20">
             {filteredMenuItems.map((item, idx) => {
               const isAgotado = item.available === false;
-              const isPopular = item.badge === "🌮 EL FAVORITO" || item.badge === "EL MÁS PEDIDO";
+              const isPopular = (item.badge ?? "").includes("EL FAVORITO") || item.badge === "EL MÁS PEDIDO";
               return (
                 <div
                   key={item.id}
@@ -727,12 +727,12 @@ function Home() {
                     <div className="absolute top-3 left-3 flex gap-2">
                       {isPopular && !isAgotado && (
                         <span className="bg-gradient-to-r from-orange-500 to-amber-600 text-white text-[10px] font-black tracking-wider uppercase px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
-                          🔥 Popular
+                          <Flame className="mr-1 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Popular
                         </span>
                       )}
                       {item.badge && !isAgotado && !isPopular && (
                         <span className="bg-[#18110b]/90 backdrop-blur-sm text-white text-[10px] font-black tracking-wider uppercase px-3 py-1 rounded-full shadow-lg border border-white/10">
-                          {item.badge.replace(/[🌮🔥⭐]/g, "")}
+                          {item.badge.replace(/[\u{1F32E}\u{1F525}\u{2B50}]/gu, "")}
                         </span>
                       )}
                       {isAgotado && (
@@ -762,7 +762,7 @@ function Home() {
                             ${item.price}
                           </span>
                           {isPopular && (
-                            <span className="text-[10px] text-orange-400 font-medium">⭐ {4.8 + (idx % 3) * 0.1}</span>
+                            <span className="text-[10px] text-orange-400 font-medium"><Star className="mr-1 inline-block h-[1.1em] w-[1.1em] fill-current align-[-0.15em]" aria-hidden="true" /> {4.8 + (idx % 3) * 0.1}</span>
                           )}
                         </div>
                       </div>
@@ -965,7 +965,7 @@ function Home() {
                     to="/cocina"
                     className="text-orange-400 text-sm hover:text-orange-300 transition-colors font-semibold flex items-center gap-1.5"
                   >
-                    <span>👨‍🍳</span> Pantalla de Cocina (KDS)
+                    <span><ChefHat className="inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /></span> Pantalla de Cocina (KDS)
                   </Link>
                 </li>
                 <li>
@@ -973,7 +973,7 @@ function Home() {
                     to="/admin"
                     className="text-amber-400 text-sm hover:text-amber-300 transition-colors font-semibold flex items-center gap-1.5"
                   >
-                    <span>👑</span> Panel Administrativo
+                    <span><Crown className="inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /></span> Panel Administrativo
                   </Link>
                 </li>
                 <li>
@@ -981,7 +981,7 @@ function Home() {
                     href="#contacto"
                     className="text-manteca/50 text-sm hover:text-terra transition-colors font-light"
                   >
-                    📍 Ubicación y Horarios
+                    <MapPin className="mr-2 inline-block h-[1em] w-[1em] align-[-0.1em]" aria-hidden="true" /> Ubicación y Horarios
                   </a>
                 </li>
               </ul>
@@ -1047,7 +1047,7 @@ function Home() {
           onClick={() => setCartOpen(true)}
           aria-label="Ver carrito" className="carrito-barra fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 text-white px-6 py-3.5 rounded-full shadow-[0_8px_30px_rgba(234,88,12,0.5)] flex items-center gap-3 font-bold text-sm hover:scale-105 active:scale-95 transition-all cursor-pointer border border-orange-400/40"
         >
-          <span className="text-lg">🛒</span>
+          <span className="text-lg"><ShoppingCart className="inline-block h-[1em] w-[1em] align-[-0.1em]" aria-hidden="true" /></span>
           <span>Ver carrito · {cartCount} {cartCount === 1 ? "producto" : "productos"}</span>
           <span className="bg-black/30 px-2.5 py-1 rounded-full text-xs font-black">
             ${cartTotal}

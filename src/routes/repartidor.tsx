@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react"; import { ArrowUpRight, Banknote, Bike, CircleCheck, CornerUpLeft, CreditCard, Landmark, Map, MapPin, NotebookPen, Phone } from "lucide-react";
 import { useAuth } from "../hooks/use-auth";
 import {
   type Order,
@@ -134,10 +134,10 @@ function RepartidorScreen() {
       {o.deliveryInfo && (
         <div className="bg-[#120b07] border border-[#23150d] rounded-2xl p-3 text-xs space-y-1 mb-3">
           <p className="text-white font-bold">{o.deliveryInfo.customerName}</p>
-          <p className="text-stone-400">📞 {o.deliveryInfo.phone}</p>
+          <p className="text-stone-400"><Phone className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {o.deliveryInfo.phone}</p>
           {o.deliveryInfo.calle && (
             <p className="text-stone-400">
-              📍 {o.deliveryInfo.calle} #{o.deliveryInfo.numero}
+              <MapPin className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {o.deliveryInfo.calle} #{o.deliveryInfo.numero}
               {o.deliveryInfo.colonia ? `, ${o.deliveryInfo.colonia}` : ""}
             </p>
           )}
@@ -145,10 +145,10 @@ function RepartidorScreen() {
           {o.deliveryInfo.referencias && <p className="text-stone-500 italic">Ref: {o.deliveryInfo.referencias}</p>}
           <p className="text-amber-400 font-bold pt-1 border-t border-[#2d1e15]">
             {o.deliveryInfo.paymentMethod === "efectivo"
-              ? `💵 COBRAR EFECTIVO: $${o.total}`
+              ? <><Banknote className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> COBRAR EFECTIVO: ${o.total}</>
               : o.deliveryInfo.paymentMethod === "tarjeta"
-              ? "💳 Tarjeta"
-              : "🏦 Transferencia"}
+              ? <><CreditCard className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Tarjeta</>
+              : <><Landmark className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Transferencia</>}
             {o.deliveryInfo.cashChangeFor ? ` · cambio de ${o.deliveryInfo.cashChangeFor}` : ""}
           </p>
         </div>
@@ -165,7 +165,7 @@ function RepartidorScreen() {
 
       {o.customerNotes && (
         <p className="text-[11px] text-amber-300/90 italic bg-amber-500/5 border border-amber-500/20 rounded-xl p-2 mb-3">
-          📝 {o.customerNotes}
+          <NotebookPen className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {o.customerNotes}
         </p>
       )}
 
@@ -176,7 +176,7 @@ function RepartidorScreen() {
           rel="noreferrer"
           className="flex-1 py-2.5 rounded-xl bg-[#1f4d2e] hover:bg-[#27613a] text-emerald-300 text-xs font-bold text-center transition-all"
         >
-          🗺️ Abrir en Maps
+          <Map className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Abrir en Maps
         </a>
         {action}
       </div>
@@ -188,7 +188,7 @@ function RepartidorScreen() {
       {/* Header */}
       <header className="bg-[#18110b] border-b border-[#2d1e15] px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
         <div>
-          <h1 className="font-serif text-2xl font-black">🛵 Repartidor</h1>
+          <h1 className="font-serif text-2xl font-black"><Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Repartidor</h1>
           <p className="text-xs text-stone-400">{user?.name} · Pedidos a domicilio</p>
         </div>
         <div className="flex items-center gap-3">
@@ -202,7 +202,7 @@ function RepartidorScreen() {
             target="_blank"
             className="px-4 py-2 rounded-xl border border-orange-500/40 text-orange-400 hover:bg-orange-500/10 text-xs font-bold"
           >
-            Menú ↗
+            Menú <ArrowUpRight className="ml-1 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" />
           </Link>
           <button
             onClick={logout}
@@ -241,14 +241,14 @@ function RepartidorScreen() {
                           onClick={() => handleSalio(o)}
                           className="flex-1 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-black uppercase tracking-wider transition-all"
                         >
-                          🛵 {o.driverLocation ? "GPS activo" : "Salí"}
+                          <Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {o.driverLocation ? "GPS activo" : "Salí"}
                         </button>
                       )}
                       <button
                         onClick={() => handleEntregado(o)}
                         className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider transition-all"
                       >
-                        ✅ Entregado
+                        <CircleCheck className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Entregado
                       </button>
                     </div>
                   }
@@ -275,14 +275,14 @@ function RepartidorScreen() {
                         onClick={() => handleSalio(o)}
                         className="flex-1 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-black uppercase tracking-wider transition-all"
                       >
-                        🛵 Salí
+                        <Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Salí
                       </button>
                       <button
                         onClick={() => handleDevolver(o)}
                         className="px-3 py-2.5 rounded-xl bg-[#22160e] text-stone-400 hover:text-white text-xs font-bold"
                         title="Devolver al pool"
                       >
-                        ↩
+                        <CornerUpLeft className="inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" />
                       </button>
                     </div>
                   }

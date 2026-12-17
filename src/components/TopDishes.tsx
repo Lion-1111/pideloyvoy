@@ -1,4 +1,4 @@
-export type TopDish = {
+import { Star } from "lucide-react"; export type TopDish = {
   title: string;
   subtitle?: string;
   label?: string;
@@ -21,7 +21,7 @@ export function TopDishes({ dishes, onOrder }: Props) {
     <section id="mas-pedidos" className="scroll-mt-20 bg-[#1c1008] py-8 text-white md:py-12">
       <div className="mx-auto max-w-6xl px-4">
         <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-amber-400">
-          ★ Favoritos de la casa
+          <Star className="mr-1 inline-block h-[1.1em] w-[1.1em] fill-current align-[-0.15em]" aria-hidden="true" /> Favoritos de la casa
         </p>
         <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
           <h2 className="text-2xl font-extrabold leading-none md:text-4xl">Los más pedidos</h2>
@@ -41,7 +41,7 @@ export function TopDishes({ dishes, onOrder }: Props) {
                     {i + 1}
                   </span>
                   <span className="absolute bottom-2 left-2 rounded-full bg-[#e05a2b] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white shadow">
-                    {i === 0 ? "★ El más pedido" : "★ Más pedido"}
+                    <Star className="mr-1 inline-block h-[1.1em] w-[1.1em] fill-current align-[-0.15em]" aria-hidden="true" /> {i === 0 ? "El más pedido" : "Más pedido"}
                   </span>
                 </div>
                 <div className="p-3">

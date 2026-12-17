@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react"; import { ArrowUpRight, Bell, NotebookPen, Smartphone, UtensilsCrossed } from "lucide-react";
 import { useAuth } from "../hooks/use-auth";
 import {
   type Order,
@@ -65,7 +65,7 @@ function MesasScreen() {
 
         {o.customerNotes && (
           <p className="text-[11px] text-amber-300/90 italic bg-amber-500/5 border border-amber-500/20 rounded-lg p-2">
-            📝 {o.customerNotes}
+            <NotebookPen className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {o.customerNotes}
           </p>
         )}
 
@@ -88,7 +88,7 @@ function MesasScreen() {
     <div className="min-h-screen bg-[#0e0a07] text-white font-sans">
       <header className="bg-[#18110b] border-b border-[#2d1e15] px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
         <div>
-          <h1 className="font-serif text-2xl font-black">🍽️ Sala / Mesas</h1>
+          <h1 className="font-serif text-2xl font-black"><UtensilsCrossed className="mr-2 inline-block h-[1em] w-[1em] align-[-0.1em]" aria-hidden="true" /> Sala / Mesas</h1>
           <p className="text-xs text-stone-400">{user?.name} · Comandas activas en tiempo real</p>
         </div>
         <div className="flex items-center gap-3">
@@ -97,7 +97,7 @@ function MesasScreen() {
             target="_blank"
             className="px-4 py-2 rounded-xl border border-orange-500/40 text-orange-400 hover:bg-orange-500/10 text-xs font-bold"
           >
-            KDS ↗
+            KDS <ArrowUpRight className="ml-1 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" />
           </Link>
           <button
             onClick={logout}

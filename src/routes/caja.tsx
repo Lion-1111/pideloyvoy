@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react"; import { Banknote, Bike, CircleX, ClipboardList, CreditCard, RefreshCw, Trophy, Wallet } from "lucide-react";
 import { useAuth } from "../hooks/use-auth";
 import { type Order, getOrders, subscribeToOrders } from "../lib/orders-store";
 
@@ -75,7 +75,7 @@ function CajaScreen() {
     <div className="min-h-screen bg-[#0e0a07] text-white font-sans">
       <header className="bg-[#18110b] border-b border-[#2d1e15] px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
         <div>
-          <h1 className="font-serif text-2xl font-black">💰 Caja y Reportes</h1>
+          <h1 className="font-serif text-2xl font-black"><Wallet className="mr-2 inline-block h-[1em] w-[1em] align-[-0.1em]" aria-hidden="true" /> Caja y Reportes</h1>
           <p className="text-xs text-stone-400">{user?.name} · {new Date().toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })}</p>
         </div>
         <div className="flex items-center gap-3">
@@ -115,7 +115,7 @@ function CajaScreen() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Ventas por método de pago */}
           <section className="bg-[#170f0a] border border-[#271911] rounded-3xl p-6">
-            <h2 className="font-serif text-lg font-black text-white mb-4">💵 Ventas por método de pago</h2>
+            <h2 className="font-serif text-lg font-black text-white mb-4"><Banknote className="mr-2 inline-block h-[1em] w-[1em] align-[-0.1em]" aria-hidden="true" /> Ventas por método de pago</h2>
             <div className="space-y-3">
               {Object.entries(byPayment).length === 0 && (
                 <p className="text-xs text-stone-500">Sin ventas hoy.</p>
@@ -135,7 +135,7 @@ function CajaScreen() {
 
           {/* Efectivo por repartidor */}
           <section className="bg-[#170f0a] border border-[#271911] rounded-3xl p-6">
-            <h2 className="font-serif text-lg font-black text-white mb-4">🛵 Efectivo por repartidor</h2>
+            <h2 className="font-serif text-lg font-black text-white mb-4"><Bike className="mr-2 inline-block h-[1em] w-[1em] align-[-0.1em]" aria-hidden="true" /> Efectivo por repartidor</h2>
             <div className="space-y-3">
               {Object.keys(cashByDriver).length === 0 && (
                 <p className="text-xs text-stone-500">Sin entregas en efectivo hoy.</p>
@@ -156,7 +156,7 @@ function CajaScreen() {
 
           {/* Productos más vendidos */}
           <section className="bg-[#170f0a] border border-[#271911] rounded-3xl p-6">
-            <h2 className="font-serif text-lg font-black text-white mb-4">🏆 Productos más vendidos hoy</h2>
+            <h2 className="font-serif text-lg font-black text-white mb-4"><Trophy className="mr-2 inline-block h-[1em] w-[1em] align-[-0.1em]" aria-hidden="true" /> Productos más vendidos hoy</h2>
             <div className="space-y-2.5">
               {topProducts.length === 0 && <p className="text-xs text-stone-500">Sin ventas hoy.</p>}
               {topProducts.map((p, i) => (
@@ -177,7 +177,7 @@ function CajaScreen() {
 
           {/* Cancelaciones */}
           <section className="bg-[#170f0a] border border-[#271911] rounded-3xl p-6">
-            <h2 className="font-serif text-lg font-black text-white mb-4">❌ Cancelaciones</h2>
+            <h2 className="font-serif text-lg font-black text-white mb-4"><CircleX className="mr-2 inline-block h-[1em] w-[1em] align-[-0.1em]" aria-hidden="true" /> Cancelaciones</h2>
             <div className="space-y-2.5 max-h-72 overflow-y-auto">
               {cancelled.length === 0 && <p className="text-xs text-stone-500">No hay cancelaciones registradas.</p>}
               {cancelled

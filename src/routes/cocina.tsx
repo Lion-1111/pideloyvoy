@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react"; import { ArrowUpRight, Banknote, Bell, BellOff, Bike, ChefHat, CircleCheck, ClipboardList, Clock, Lightbulb, MapPin, Package, Phone, RefreshCw, Smartphone, Sparkles, Timer, TriangleAlert, UtensilsCrossed } from "lucide-react";
 import {
   type Order,
   type OrderStatus,
@@ -161,7 +161,7 @@ function CocinaKDS() {
             target="_blank"
             className="px-4 py-2 rounded-xl border border-orange-500/40 text-orange-400 hover:bg-orange-500/10 text-xs font-bold transition-all flex items-center gap-2"
           >
-            📱 Abrir Menú Cliente ↗
+            <Smartphone className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Abrir Menú Cliente <ArrowUpRight className="ml-1 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" />
           </Link>
         </div>
       </header>
@@ -237,7 +237,7 @@ function CocinaKDS() {
         </div>
 
         <div className="text-xs text-stone-500">
-          💡 Los pedidos se sincronizan en vivo entre pestañas automáticamente.
+          <Lightbulb className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Los pedidos se sincronizan en vivo entre pestañas automáticamente.
         </div>
       </div>
 
@@ -245,7 +245,7 @@ function CocinaKDS() {
       <main className="flex-1 p-6 md:p-8 overflow-y-auto">
         {filteredOrders.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-96 text-center text-stone-500 gap-4">
-            <span className="text-6xl">✨</span>
+            <span className="text-6xl"><Sparkles className="inline-block h-[1em] w-[1em]" aria-hidden="true" /></span>
             <div>
               <p className="font-serif text-2xl text-white font-bold">¡Cocina al día!</p>
               <p className="text-sm text-stone-400 mt-1">
@@ -290,7 +290,7 @@ function CocinaKDS() {
                 borderClass = "border-purple-500/50";
                 statusPill = (
                   <span className="bg-purple-500/20 text-purple-400 border border-purple-500/40 text-[11px] px-2.5 py-1 rounded-full font-bold">
-                    🛵 En camino
+                    <Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> En camino
                   </span>
                 );
               }
@@ -331,7 +331,7 @@ function CocinaKDS() {
                             : "text-stone-400"
                         }`}
                       >
-                        ⏱️ {elapsed.label}
+                        <Timer className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {elapsed.label}
                       </span>
                     </div>
                   </div>
@@ -366,10 +366,10 @@ function CocinaKDS() {
                           ENTREGA A DOMICILIO
                         </span>
                         <p className="text-xs text-white font-semibold">{ord.deliveryInfo.customerName}</p>
-                        <p className="text-xs text-stone-300">📞 {ord.deliveryInfo.phone}</p>
+                        <p className="text-xs text-stone-300"><Phone className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {ord.deliveryInfo.phone}</p>
                         {ord.deliveryInfo.calle && (
                           <p className="text-xs text-stone-300">
-                            📍 {ord.deliveryInfo.calle} #{ord.deliveryInfo.numero}{ord.deliveryInfo.colonia ? `, Col. ${ord.deliveryInfo.colonia}` : ""}
+                            <MapPin className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {ord.deliveryInfo.calle} #{ord.deliveryInfo.numero}{ord.deliveryInfo.colonia ? `, Col. ${ord.deliveryInfo.colonia}` : ""}
                           </p>
                         )}
                         {ord.deliveryInfo.entreCalles && (
@@ -385,15 +385,15 @@ function CocinaKDS() {
                             rel="noreferrer"
                             className="text-xs text-emerald-400 underline flex items-center gap-1 mt-1"
                           >
-                            📍 Ver en mapa GPS
+                            <MapPin className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Ver en mapa GPS
                           </a>
                         )}
                         <p className="text-xs text-amber-400 font-bold mt-1">
-                          💵 {ord.deliveryInfo.paymentMethod === "efectivo" ? "Paga en efectivo" : ord.deliveryInfo.paymentMethod === "tarjeta" ? "Paga con tarjeta" : "Pago por transferencia"}
+                          <Banknote className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {ord.deliveryInfo.paymentMethod === "efectivo" ? "Paga en efectivo" : ord.deliveryInfo.paymentMethod === "tarjeta" ? "Paga con tarjeta" : "Pago por transferencia"}
                           {ord.deliveryInfo.cashChangeFor ? ` · cambio de ${ord.deliveryInfo.cashChangeFor}` : ""}
                         </p>
                         {ord.driverName && (
-                          <p className="text-xs text-purple-400 font-bold mt-1">🛵 Repartidor: {ord.driverName}</p>
+                          <p className="text-xs text-purple-400 font-bold mt-1"><Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Repartidor: {ord.driverName}</p>
                         )}
                       </div>
                     )}
@@ -449,14 +449,14 @@ function CocinaKDS() {
 
                     {ord.status === "listo" && ord.type === "domicilio" && (
                       <div className="w-full py-3 rounded-xl bg-purple-900/30 border border-purple-500/30 text-purple-300 font-bold text-xs uppercase tracking-wider text-center">
-                        🛵 Esperando repartidor
+                        <Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Esperando repartidor
                         {ord.driverName ? ` · ${ord.driverName}` : ""}
                       </div>
                     )}
 
                     {ord.status === "en_camino" && (
                       <div className="w-full py-3 rounded-xl bg-purple-900/30 border border-purple-500/30 text-purple-300 font-bold text-xs uppercase tracking-wider text-center">
-                        🛵 {ord.driverName ?? "Repartidor"} va en camino
+                        <Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {ord.driverName ?? "Repartidor"} va en camino
                       </div>
                     )}
                   </div>

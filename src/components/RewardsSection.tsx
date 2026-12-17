@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { Heart } from "lucide-react";
+import { Heart, Sandwich, Stamp, UtensilsCrossed } from "lucide-react";
 
 type Member = {
   name: string;
@@ -81,12 +81,12 @@ export function RewardsSection() {
 
         <div className="mt-[24px] grid grid-cols-2 gap-[12px]">
           <div className="rounded-[18px] bg-orange-50 px-[14px] py-[18px] text-center">
-            <div className="text-[30px] leading-none" aria-hidden>🌮</div>
+            <div className="text-[30px] leading-none" aria-hidden><UtensilsCrossed className="mx-auto h-[1em] w-[1em]" /></div>
             <p className="mt-[10px] text-[20px] font-extrabold text-neutral-900">8 sellos</p>
             <p className="text-[14px] font-semibold text-orange-700">Taco gratis</p>
           </div>
           <div className="rounded-[18px] bg-pink-50 px-[14px] py-[18px] text-center">
-            <div className="text-[30px] leading-none" aria-hidden>🌯</div>
+            <div className="text-[30px] leading-none" aria-hidden><Sandwich className="mx-auto h-[1em] w-[1em]" /></div>
             <p className="mt-[10px] text-[20px] font-extrabold text-neutral-900">10 sellos</p>
             <p className="text-[14px] font-semibold text-pink-700">Burrito gratis</p>
           </div>
@@ -109,7 +109,7 @@ export function RewardsSection() {
                       : "flex h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-dashed border-orange-300 bg-white text-[18px] text-orange-300"
                   }
                 >
-                  🌮
+                  <Stamp className="inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" />
                 </span>
               ))}
             </div>

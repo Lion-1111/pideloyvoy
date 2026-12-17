@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "react"; import { CircleCheck, MapPin, NotebookPen, UtensilsCrossed } from "lucide-react";
 import { resolveTableInfo, type DeliveryInfo } from "../lib/orders-store";
 import { getAdminConfig, type ExtraOption } from "../lib/admin-store";
 
@@ -154,7 +154,7 @@ export function CartDrawer({
               <span className="font-serif text-xl font-bold text-white">Tu Pedido</span>
               {orderType === "mesa" ? (
                 <span className="bg-orange-600/30 text-orange-400 border border-orange-500/40 text-xs font-bold px-2.5 py-0.5 rounded-full">
-                  📍 {table.tableName} ({table.zone})
+                  <MapPin className="mr-1 inline-block h-[1.1em] w-[1.1em] shrink-0 align-[-0.15em]" aria-hidden="true" /> {table.tableName} ({table.zone})
                 </span>
               ) : orderType === "domicilio" ? (
                 <span className="bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
@@ -218,7 +218,7 @@ export function CartDrawer({
           {items.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full gap-4 text-center py-16">
               <div className="w-20 h-20 rounded-full bg-[#1e130c] flex items-center justify-center text-3xl">
-                🌮
+                <UtensilsCrossed className="h-[1em] w-[1em]" aria-hidden="true" />
               </div>
               <div>
                 <p className="font-serif text-xl text-white font-bold">Tu carrito está vacío</p>
@@ -354,7 +354,7 @@ export function CartDrawer({
 
                     {gpsLocation && (
                       <p className="text-[11px] text-emerald-400 mt-2 font-medium flex items-center justify-center gap-1">
-                        <span>✅</span> Coordenadas listas ({gpsLocation.lat.toFixed(4)}, {gpsLocation.lng.toFixed(4)})
+                        <CircleCheck className="mr-1 inline-block h-[1.1em] w-[1.1em] shrink-0 align-[-0.15em]" aria-hidden="true" /> Coordenadas listas ({gpsLocation.lat.toFixed(4)}, {gpsLocation.lng.toFixed(4)})
                       </p>
                     )}
                     {gpsError && (
@@ -568,7 +568,7 @@ export function CartDrawer({
               {/* Kitchen Special Notes */}
               <div className="bg-[#1b120c] border border-[#2b1b12] rounded-2xl p-3.5">
                 <label className="text-xs font-bold text-stone-300 block mb-1.5">
-                  📝 Nota para cocina (opcional)
+                  <NotebookPen className="mr-1.5 inline-block h-[1.1em] w-[1.1em] shrink-0 align-[-0.15em]" aria-hidden="true" /> Nota para cocina (opcional)
                 </label>
                 <textarea
                   value={notes}

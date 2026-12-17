@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import QRCode from "qrcode";
 import { compressImage } from "../lib/image-utils"; import { AdminPortada } from "../components/Portada";
-import { useAuth } from "../hooks/use-auth";
+import { useAuth } from "../hooks/use-auth"; import { ArrowUpRight, Banknote, Bell, BellOff, Bike, Briefcase, Camera, ChartColumn, ChefHat, CircleCheck, ClipboardList, Crown, FolderOpen, Hourglass, Inbox, LayoutGrid, MapPin, NotebookPen, Package, Play, Printer, QrCode, RefreshCw, Settings, Smartphone, Square, Timer, TriangleAlert, Users, UtensilsCrossed, Wallet } from "lucide-react";
 import {
   type Order,
   getOrders,
@@ -284,7 +284,7 @@ function AdminPanel() {
     if (shift.isOpen) {
       if (activeOrdersCount > 0) {
         const proceed = confirm(
-          `⚠️ ATENCIÓN: Hay ${activeOrdersCount} comanda(s) activas pendientes de entrega.\n\n¿Deseas cerrar el turno de todos modos?`
+          `<TriangleAlert className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> ATENCIÓN: Hay ${activeOrdersCount} comanda(s) activas pendientes de entrega.\n\n¿Deseas cerrar el turno de todos modos?`
         );
         if (!proceed) return;
       }
@@ -486,16 +486,16 @@ function AdminPanel() {
             target="_blank"
             className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#1b120c] hover:bg-[#251810] text-stone-300 hover:text-white transition-all font-semibold"
           >
-            <span>📱 Ver Menú Cliente</span>
-            <span>↗</span>
+            <span><Smartphone className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Ver Menú Cliente</span>
+            <span><ArrowUpRight className="ml-1 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /></span>
           </Link>
           <Link
             to="/cocina"
             target="_blank"
             className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#1b120c] hover:bg-[#251810] text-orange-400 hover:text-orange-300 transition-all font-semibold"
           >
-            <span>👨‍🍳 Pantalla Cocina KDS</span>
-            <span>↗</span>
+            <span><ChefHat className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Pantalla Cocina KDS</span>
+            <span><ArrowUpRight className="ml-1 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /></span>
           </Link>
         </div>
       </aside>
@@ -522,13 +522,13 @@ function AdminPanel() {
                     : "bg-red-500/20 border-red-500/40 text-red-300"
                 }`}
               >
-                {soundEnabled ? "🔔 Aviso sonoro activo" : "🔕 Aviso silenciado"}
+                {soundEnabled ? <><Bell className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Aviso sonoro activo</> : <><BellOff className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Aviso silenciado</>}
               </button>
             </div>
 
             {activeOrders.length === 0 ? (
               <div className="bg-[#170f0a] border border-[#271911] rounded-3xl p-12 text-center">
-                <span className="text-5xl block mb-3">📭</span>
+                <span className="text-5xl block mb-3"><Inbox className="mx-auto h-12 w-12" aria-hidden="true" /></span>
                 <p className="font-serif text-xl text-white font-bold">Sin pedidos activos</p>
                 <p className="text-xs text-stone-400 mt-1">
                   Cuando un cliente ordene desde el menú o un QR, aparecerá aquí en tiempo real.
@@ -584,14 +584,14 @@ function AdminPanel() {
                       {/* Delivery info */}
                       {ord.type === "domicilio" && ord.deliveryInfo && (
                         <div className="text-[11px] text-stone-400 space-y-0.5 bg-emerald-900/10 border border-emerald-500/20 rounded-xl p-2.5">
-                          <p className="text-emerald-400 font-bold">🛵 Domicilio</p>
+                          <p className="text-emerald-400 font-bold"><Bike className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Domicilio</p>
                           <p>{ord.deliveryInfo.customerName} · {ord.deliveryInfo.phone}</p>
                           {ord.deliveryInfo.calle && (
-                            <p>📍 {ord.deliveryInfo.calle} #{ord.deliveryInfo.numero}{ord.deliveryInfo.colonia ? `, ${ord.deliveryInfo.colonia}` : ""}</p>
+                            <p><MapPin className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {ord.deliveryInfo.calle} #{ord.deliveryInfo.numero}{ord.deliveryInfo.colonia ? `, ${ord.deliveryInfo.colonia}` : ""}</p>
                           )}
                           {ord.deliveryInfo.deliveryZone && <p>Zona: {ord.deliveryInfo.deliveryZone}</p>}
                           <p>
-                            💵 {ord.deliveryInfo.paymentMethod === "efectivo" ? "Efectivo" : ord.deliveryInfo.paymentMethod === "tarjeta" ? "Tarjeta" : "Transferencia"}
+                            <Banknote className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {ord.deliveryInfo.paymentMethod === "efectivo" ? "Efectivo" : ord.deliveryInfo.paymentMethod === "tarjeta" ? "Tarjeta" : "Transferencia"}
                             {ord.deliveryInfo.cashChangeFor ? ` · cambio de ${ord.deliveryInfo.cashChangeFor}` : ""}
                           </p>
                         </div>
@@ -599,14 +599,14 @@ function AdminPanel() {
 
                       {ord.customerNotes && (
                         <p className="text-[11px] text-amber-300/90 italic bg-amber-500/5 border border-amber-500/20 rounded-xl p-2">
-                          📝 {ord.customerNotes}
+                          <NotebookPen className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> {ord.customerNotes}
                         </p>
                       )}
 
                       {/* ETA */}
                       {ord.etaMinutes && (
                         <p className="text-[11px] text-stone-400">
-                          ⏱️ Tiempo estimado: <strong className="text-white">{ord.etaMinutes} min</strong>
+                          <Timer className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Tiempo estimado: <strong className="text-white">{ord.etaMinutes} min</strong>
                         </p>
                       )}
 
@@ -718,7 +718,7 @@ function AdminPanel() {
                       {!dish.available && (
                         <div className="absolute inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center">
                           <span className="bg-red-600 text-white font-black text-xs uppercase px-3 py-1.5 rounded-full shadow-lg">
-                            ⚠️ Agotado por hoy
+                            <TriangleAlert className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Agotado por hoy
                           </span>
                         </div>
                       )}
@@ -849,14 +849,14 @@ function AdminPanel() {
                         onClick={() => setQrModalTable(tbl)}
                         className="py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                       >
-                        <span>📲</span> Ver / Imprimir QR
+                        <QrCode className="inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Ver / Imprimir QR
                       </button>
                       <button
                         onClick={() => handleRegenerateToken(tbl.id)}
                         className="py-2.5 rounded-xl bg-[#22160e] hover:bg-[#2d1d13] text-stone-300 hover:text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer border border-[#352115]"
                         title="Cambia el token aleatorio para invalidar calcomanías viejas"
                       >
-                        <span>🔄</span> Regenerar
+                        <RefreshCw className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Regenerar
                       </button>
                     </div>
                   </div>
@@ -905,14 +905,14 @@ function AdminPanel() {
                       : "bg-emerald-600 hover:bg-emerald-500 text-white"
                   }`}
                 >
-                  {shift.isOpen ? "🛑 Cerrar Turno de Servicio" : "▶️ Abrir Nuevo Turno"}
+                  {shift.isOpen ? <><Square className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Cerrar Turno de Servicio</> : <><Play className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Abrir Nuevo Turno</>}
                 </button>
               </div>
 
               {/* Warning if tables open */}
               {shift.isOpen && activeOrdersCount > 0 && (
                 <div className="mt-6 bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex items-center gap-3 text-amber-300 text-xs">
-                  <span className="text-lg">⚠️</span>
+                  <TriangleAlert className="h-5 w-5 shrink-0" aria-hidden="true" />
                   <span>
                     Hay <strong>{activeOrdersCount} comanda(s) activas</strong> en curso en este turno. Si cierras el turno ahora, asegúrate de cobrar las cuentas pendientes.
                   </span>
@@ -977,7 +977,7 @@ function AdminPanel() {
                         {topItem?.name ?? "Sin pedidos aún"}
                       </span>
                       <span className="text-[11px] text-emerald-400 block mt-2 font-semibold">
-                        {topItem ? `★ El más pedido · ${topItem.count} veces` : "Haz tu primer pedido para ver el ranking"}
+                        {topItem ? `El más pedido · ${topItem.count} veces` : "Haz tu primer pedido para ver el ranking"}
                       </span>
                     </>
                   );
@@ -1016,7 +1016,7 @@ function AdminPanel() {
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-11 h-11 rounded-2xl bg-[#24170f] border border-[#352115] flex items-center justify-center text-xl font-bold text-orange-400">
-                      {emp.role === "Gerente" ? "👔" : emp.role === "Cocina" ? "👨‍🍳" : "🍽️"}
+                      {emp.role === "Gerente" ? <Briefcase className="h-5 w-5" aria-hidden="true" /> : emp.role === "Cocina" ? <ChefHat className="h-5 w-5" aria-hidden="true" /> : <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />}
                     </div>
                     <div>
                       <h3 className="font-bold text-sm text-white">{emp.name}</h3>
@@ -1335,7 +1335,7 @@ function AdminPanel() {
                           onClick={() => logoInputRef.current?.click()}
                           className="px-3 py-1.5 rounded-lg bg-[#22160e] hover:bg-[#2f1f14] border border-[#352115] text-stone-300 hover:text-white text-[11px] font-semibold transition-all cursor-pointer w-fit disabled:opacity-50"
                         >
-                          {logoUploading ? "⏳ Subiendo..." : "📷 Subir logo desde dispositivo"}
+                          {logoUploading ? <><Hourglass className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Subiendo...</> : <><Camera className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Subir logo desde dispositivo</>}
                         </button>
                       </div>
                     </div>
@@ -1373,7 +1373,7 @@ function AdminPanel() {
                       onClick={() => heroInputRef.current?.click()}
                       className="px-3 py-1.5 rounded-lg bg-[#22160e] hover:bg-[#2f1f14] border border-[#352115] text-stone-300 hover:text-white text-[11px] font-semibold transition-all cursor-pointer disabled:opacity-50"
                     >
-                      {heroUploading ? "⏳ Subiendo..." : "+ Agregar foto al hero"}
+                      {heroUploading ? <><Hourglass className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Subiendo...</> : "+ Agregar foto al hero"}
                     </button>
                     {(config.heroImages?.length ?? 0) === 0 && (
                       <p className="text-[10px] text-stone-500 mt-1.5">
@@ -1502,7 +1502,7 @@ function AdminPanel() {
 
               {/* Image Upload + Preview */}
               <div>
-                <label className="font-bold text-stone-300 block mb-2">📷 Subir Foto desde Dispositivo</label>
+                <label className="font-bold text-stone-300 block mb-2"><Camera className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Subir Foto desde Dispositivo</label>
                 <div className="flex items-center gap-3">
                   {dishForm.img && (
                     <img
@@ -1527,10 +1527,10 @@ function AdminPanel() {
                       onClick={() => fileInputRef.current?.click()}
                       className="px-3 py-2 rounded-xl bg-[#22160e] hover:bg-[#2f1f14] border border-[#352115] text-stone-300 hover:text-white text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
                     >
-                      {imgUploading ? "⏳ Procesando..." : "📂 Elegir imagen (cámara o galería)"}
+                      {imgUploading ? <><Hourglass className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Procesando...</> : <><FolderOpen className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Elegir imagen (cámara o galería)</>}
                     </button>
                     {dishForm.img && dishForm.img.startsWith("data:") && (
-                      <span className="text-[10px] text-emerald-400 font-semibold">✅ Foto cargada correctamente</span>
+                      <span className="text-[10px] text-emerald-400 font-semibold"><CircleCheck className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Foto cargada correctamente</span>
                     )}
                     <span className="text-[10px] text-stone-500">La imagen se comprime automáticamente para ahorrar espacio</span>
                   </div>
@@ -1666,7 +1666,7 @@ function AdminPanel() {
                 onClick={() => window.print()}
                 className="flex-1 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs cursor-pointer shadow"
               >
-                🖨️ Imprimir
+                <Printer className="mr-1.5 inline-block h-[1.1em] w-[1.1em] align-[-0.15em]" aria-hidden="true" /> Imprimir
               </button>
             </div>
           </div>
